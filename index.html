@@ -51,6 +51,9 @@ div.cover{aspect-ratio:2/3;background:#5B2A4A;color:#D9D0D0;border:2px solid #8E
 #exit{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + .5rem);right:.75rem;z-index:2;min-width:2.75rem;min-height:2.75rem}body.playing.paused #exit{display:block}body.playing main{padding-top:4rem}
 #text p{margin:0 0 .8em;text-indent:1.2em}#text h3{margin:.6em 0;text-align:center}#text div{margin:0 0 .3em}
 body.playing main>:not(#reader),body.playing #reader>:not(#stage):not(#text){display:none}body.playing #stage{height:80vh}body.playing.follow #stage{height:35vh}body.playing #text{max-height:45vh;margin-top:1rem}
+#speed{display:none;justify-content:space-between;align-items:center;margin-top:.8rem}body.playing #speed{display:flex!important}body.playing #stage{height:65vh}body.playing.follow #stage{height:30vh}
+#grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cell{min-width:0}.cell small{width:100%;text-align:center}
+div.cover{overflow-wrap:anywhere}
 </style></head><body data-view="home"><button id="exit" aria-label="Exit full screen">✕</button><main>
 <h1>Cadence</h1>
 <div class="row" id="tools"><button id="plus" aria-label="Add books or text" aria-expanded="false">＋</button><div id="menu" hidden><label class="file">Add books<input id="file" type="file" accept=".epub,.pdf,.txt" multiple></label><label class="file">Add folder<input id="folder" type="file" webkitdirectory></label><button id="pasteBtn">Paste text</button></div></div>
@@ -61,9 +64,10 @@ body.playing main>:not(#reader),body.playing #reader>:not(#stage):not(#text){dis
 <div id="reader" hidden>
 <div class="row"><select id="ch" aria-label="Chapter"></select></div>
 <div id="stage"><span id="a"></span><span id="b"></span><span id="c"></span></div>
+<div id="speed"><button id="slow">− Slower</button><b id="now"></b><button id="fast">Faster +</button></div>
 <input id="pos" type="range" min="0" aria-label="Position in chapter">
 <small id="eta"></small>
-<div class="row"><button id="back">Back a sentence</button><button id="play">Play</button><button id="fwd">Skip a sentence</button></div>
+<div class="row"><button id="play">Play</button></div>
 <button id="gear" aria-label="Settings" aria-expanded="false">⚙︎</button><div id="settings" hidden>
 <label>Speed: <b id="wv"></b> words per minute<input id="wpm" type="range" min="100" max="900" step="25" value="275"></label>
 <label>Pause after each sentence: <b id="pv"></b> seconds<input id="gap" type="range" min="0" max="1200" step="100" value="400"></label>
@@ -81,7 +85,12 @@ const $=id=>document.getElementById(id);
 let book=null,i=0,timer=null,ci=0;
 const split=t=>t.match(/[^\s—]+—?|—/g)||[];
 const say=t=>$('info').textContent=t;
-const noCites=t=>t.replace(/\[\d{1,3}(\s*[,\u2013-]\s*\d{1,3})*\]/g,'');
+const ell=t=>t.replace(/(\s*)((?:\.[ \u00a0\u2009\u202f]?){2,}\.|\u2026)(?=(\s*)(\S?))/g,(m,before,d,sp,next,at,all)=>{
+ const prev=all[at-1]||'';
+ if(!before&&(/[\u201c\u2018(\[]/.test(prev)||(prev==='"'&&/^\s?$/.test(all[at-2]||''))))return '\u2026';
+ if(before&&/\p{Ll}/u.test(next))return ' \u2026'+(sp?'':' ');
+ return '\u2026'+(!sp&&/[\p{L}\p{N}]/u.test(next)?' ':'')});
+const noCites=t=>ell(t).replace(/\[\d{1,3}(\s*[,\u2013-]\s*\d{1,3})*\]/g,'');
 function isNote(n){
  if(/noteref|footnote|endnote|rearnote|biblioref/.test((n.getAttribute('epub:type')||'')+' '+(n.getAttribute('role')||'')))return true;
  const t=n.tagName.toLowerCase();
@@ -126,6 +135,12 @@ async function shelf(){
 }
 const reads=()=>{try{return JSON.parse(localStorage.getItem('read'))||{}}catch(e){return{}}};
 const setRead=(id,v)=>{try{const r=reads();r[id]=v;localStorage.setItem('read',JSON.stringify(r))}catch(e){}};
+async function forget(id){
+ await db('readwrite',s=>s.delete(id));await db('readwrite',s=>s.delete('meta:'+id));
+ try{for(const k of ['places','read','chap']){const o=stored(k,{});delete o[id];localStorage.setItem(k,JSON.stringify(o))}
+  localStorage.setItem('recent',JSON.stringify(stored('recent',[]).filter(x=>x!==id)));
+  if(localStorage.getItem('last')===id)localStorage.removeItem('last');localStorage.removeItem('pos')}catch(e){}
+}
 function card(m){
  const d=document.createElement('div'),btn=document.createElement('button'),label=document.createElement('small'),c=document.createElement(m.cover?'img':'div');
  d.className='cell';c.className='cover';if(m.cover){c.src=m.cover;c.alt=m.title}else c.textContent=m.title;
@@ -133,7 +148,11 @@ function card(m){
  const at=places()[m.id]||0,done=!!reads()[m.id],status=document.createElement('span'),mark=document.createElement('button');
  status.className='status';status.textContent=done?'✓ Read':at?Math.max(1,Math.min(99,Math.floor(at/m.n*100)))+'% read':'Not started';
  mark.className='mark';mark.textContent=done?'Mark as unread':'Mark as read';mark.onclick=()=>{setRead(m.id,!done);draw()};
- btn.append(c);d.append(btn,label,status,mark);
+ const del=document.createElement('button');let armed;label.title=m.title;
+ del.className='mark';del.textContent='Remove';del.onclick=async()=>{if(!armed){armed=1;del.textContent='Tap again to remove';setTimeout(()=>{armed=0;del.textContent='Remove'},3000);return}
+  if(book?.id===m.id){pause();book=null;$('reader').hidden=true}
+  try{await forget(m.id);await shelf();view(document.body.dataset.view)}catch(e){say('Couldn\u2019t remove that book.')}};
+ btn.append(c);d.append(btn,label,status,mark,del);
  btn.onclick=async()=>{if(book?.id===m.id)return view('reading');try{const b=await db('readonly',s=>s.get(m.id));load(b,places()[m.id]||0)}catch(e){say('Couldn’t load that book. Add the file again.')}};
  return d;
 }
@@ -164,6 +183,13 @@ async function add(files){
    if(!b.words.length)throw 0;
    b.name=f.name;b.id=f.name+b.words.length;
    await db('readwrite',s=>s.put(b,b.id));await db('readwrite',s=>s.put(meta(b),'meta:'+b.id));
+   for(const o of metas.filter(o=>o.id!==b.id&&o.id.replace(/\d+$/,'')===f.name)){
+    const pl=places();if(pl[o.id]){pl[b.id]=Math.round(pl[o.id]*b.words.length/o.n);localStorage.setItem('places',JSON.stringify(pl))}
+    if(reads()[o.id])setRead(b.id,true);
+    const r=stored('recent',[]).map(x=>x===o.id?b.id:x);localStorage.setItem('recent',JSON.stringify(r));
+    if(localStorage.getItem('last')===o.id)localStorage.setItem('last',b.id);
+    if(book?.id===o.id){pause();book=null}
+    await forget(o.id)}
    if(book?.id===b.id)book=null;ok++;
   }catch(e){bad.push(f.name)}
  }
@@ -253,6 +279,7 @@ function go(n){
  $('ch').value=ci;show();savePos();
 }
 function show(){
+ $('now').textContent=$('wpm').value+' wpm';
  const w=book.words[i],len=w.replace(/[^\p{L}\p{N}]/gu,'').length;
  let k=len<2?0:len<6?1:len<10?2:len<14?3:4;
  k+=w.length-w.replace(/^[^\p{L}\p{N}]+/u,'').length;k=Math.min(k,w.length-1);
@@ -293,8 +320,10 @@ try{const f=localStorage.getItem('font');if(f){$('font').value=f;setFont(f)}}cat
 $('useText').onclick=()=>{const t=$('ta').value.trim();if(t){$('paste').hidden=true;open('Pasted text',async()=>plain(t))}};
 $('ch').onchange=e=>{pause();$('text').hidden=!$('follow').checked;ci=+e.target.value;i=book.chapters[ci].start;i=Math.min(i,book.words.length-1);show();savePos()};
 $('play').onclick=$('stage').onclick=toggle;
+const bump=d=>{$('wpm').value=+$('wpm').value+d;$('wpm').oninput();try{localStorage.setItem('wpm',$('wpm').value)}catch(e){}};
+$('slow').onclick=()=>bump(-25);$('fast').onclick=()=>bump(25);
 $('exit').onclick=()=>{pause();document.body.classList.remove('playing')};
-$('back').onclick=()=>sentence(-1);$('fwd').onclick=()=>sentence(1);
+
 $('pos').oninput=e=>{pause();i=+e.target.value;show();savePos()};
 $('wpm').oninput=()=>{sum=null;if(book)show();$('wv').textContent=$('wpm').value;try{localStorage.setItem('wpm',$('wpm').value)}catch(e){}};
 let drawn='';
@@ -314,7 +343,7 @@ function mark(){
 }
 $('pick').onclick=()=>{pause();$('text').hidden=!$('text').hidden;if(!$('text').hidden){render();mark()}};
 $('follow').onchange=()=>{const on=$('follow').checked;document.body.classList.toggle('follow',on);$('text').hidden=!on;if(on&&book){render();mark()}try{localStorage.setItem('follow',on?1:'')}catch(e){}};
-try{$('follow').checked=!!localStorage.getItem('follow')}catch(e){}
+try{$('follow').checked=localStorage.getItem('follow')!==''}catch(e){}
 document.body.classList.toggle('follow',$('follow').checked);
 $('text').onclick=e=>{if(e.target.dataset.n){go(+e.target.dataset.n);$('text').hidden=!$('follow').checked}};
 document.onkeydown=e=>{if(e.code==='Space'&&book&&!/TEXTAREA|BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();toggle()}};
