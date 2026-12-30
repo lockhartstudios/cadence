@@ -6,7 +6,7 @@ Cadence es un lector rápido RSVP: muestra una palabra a la vez, con una letra d
 
 La idea y varias soluciones son buenas, pero el código es difícil de mantener y le falta lo básico para usarse como app en el celular. Se quiere migrar a React + Tailwind como web app compartida por enlace e instalable desde Chrome, sin tiendas. El rediseño visual queda para otra iteración.
 
-Las reglas de trabajo están en `CLAUDE.md`. Las referencias `L123` apuntan al `index.html` original (commit `5780897`).
+Las reglas de trabajo están en `CLAUDE.md`. Las referencias `L123` apuntan a `legacy/index.html` (el original del commit `5780897`).
 
 ## Análisis de la app actual
 
@@ -53,7 +53,7 @@ Cada casilla es aproximadamente un commit.
 - [x] Rama, `docs/PLAN.md`, `CLAUDE.md`, configuración sin coautoría
 
 **Fase 1: base**
-- [ ] `.nvmrc`, Vite + React + TS; mover el HTML actual a `legacy/index.html` como referencia
+- [x] `.nvmrc`, Vite + React + TS; mover el HTML actual a `legacy/index.html` como referencia
 - [ ] Tailwind con los colores actuales como tokens (claro/oscuro)
 - [ ] ESLint, Vitest, Playwright con viewport móvil
 
@@ -107,10 +107,15 @@ En cada fase, según lo que ya exista: `npm run lint`, `npm test`, `npm run buil
 
 Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más reciente arriba.
 
+### 2026-12-30: Fase 1
+
+- Node 24 se instaló con nvm sin cambiar la versión por defecto del usuario (20). En cada terminal: `nvm use`.
+- TypeScript queda en 6.0 y no en 7: `typescript-eslint` 8.79 exige `<6.1`.
+- `legacy/index.html` es solo referencia: no se edita ni se incluye en la compilación. Los iconos pasaron a `public/`.
+
 ### 2026-12-30: Fase 0
 
 - Análisis de la app y plan aprobados.
 - El usuario eligió: guardado mixto (IndexedDB + localStorage), TypeScript, interfaz en inglés con textos centralizados y despliegue con GitHub Actions en el mismo repo.
 - La cuenta de trabajo tiene escritura pero no admin: el cambio de Pages depende del dueño (`lockhartstudios`).
 - Los errores de la tabla salen de leer el código; falta reproducirlos en el navegador.
-- **Siguiente paso:** Fase 1, empezando por instalar Node 24.
