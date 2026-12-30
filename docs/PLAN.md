@@ -67,7 +67,7 @@ Cada casilla es aproximadamente un commit.
 - [x] Tokenizer y ritmo con tests
 - [x] Parsers EPUB, PDF (con worker real) y TXT, con errores claros (DRM, vacío, dañado)
 - [x] Test de paridad: mismas palabras y capítulos que `legacy/`, porque progreso y resaltados se guardan por índice de palabra
-- [ ] Motor de lectura: play, pausa, saltos, cambio de velocidad
+- [x] Motor de lectura: play, pausa, saltos, cambio de velocidad
 
 **Fase 4: guardado**
 - [ ] IndexedDB y ajustes versionados, con aviso si falta espacio
@@ -109,14 +109,25 @@ En cada fase, según lo que ya exista: `npm run lint`, `npm test`, `npm run buil
 
 Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más reciente arriba.
 
+### 2026-12-30: Fase 3
+
+- **Paridad:** `npm run golden` guarda en `tests/golden/legacy.json` lo que produce la app original (requiere Chrome e internet). Palabras, capítulos, bloques, estilos, letra de foco y pausas coinciden.
+- **Diferencias a propósito con el original:** la puntuación suelta se une a su palabra (`survey,`, `—¿Sale`, `ella—,`); `Sr.`, `Sra.` y similares no pausan como fin de frase. Los tests comprueban que en esos libros solo cambia la agrupación, no el texto.
+- **Consecuencia:** al reimportar un libro ya migrado, los índices pueden correrse un poco. En la Fase 4 hay que ajustar progreso y resaltados en proporción, como hacía el original.
+- Mejoras del lector de archivos: detecta el formato por contenido, TXT en Windows-1252 y UTF-16, DRM según `encryption.xml` (sin confundirlo con fuentes protegidas), PDF con contraseña y etiquetas `<title/>` que antes podían tragarse un capítulo.
+- Errores como `ImportError` con código; los textos están en `strings.ts`.
+- `pdfjs-dist` se usa en su variante `legacy` por compatibilidad con teléfonos de algunos años. Su worker pesa ~1,3 MB, así que EPUB y PDF se descargan solo al usarlos. En la Fase 6, decidir si se guardan para uso offline.
+- El PDF y las portadas se prueban en Chrome con una página aparte (`tests/e2e/harness`), porque necesitan un navegador real.
+- El motor (`src/core/engine.ts`) se detiene al final de cada capítulo, igual que el original.
+- **Siguiente paso:** Fase 4, guardado y migración.
+
 ### 2026-12-30: Fase 2
 
 - Mocks en `tests/fixtures/`, generados con `npm run fixtures` desde `scripts/make-fixtures.ts`. Se suben al repo (~230 KB, texto propio o inventado) y un test avisa si quedan desactualizados.
 - Validados abriéndolos en la app original con Chrome. Resultados de referencia para la paridad (palabras / capítulos): `epub3-rich` 158 / 3, `epub2-ncx` 57 / 3, `spanish` 67 / 2, `long` 121109 / 40, `outline.pdf` 56 / 3, `plain.txt` 44 / 0. `drm` y `damaged` se rechazan.
-- Panel "Load sample book" en `src/dev/`, solo con `npm run dev`. Por ahora descarga el archivo y muestra su tamaño; en la Fase 5 se conecta a la importación con `onFile`.
+- Panel "Load sample book" en `src/dev/`, solo con `npm run dev`. Lee el archivo y muestra título, palabras y capítulos; en la Fase 5 se conecta a la importación.
 - Para ver los mocks ya funcionando: `npm run dev`, abrir `/cadence/legacy/index.html` y agregar los archivos de `tests/fixtures/`.
-- **Por decidir en la Fase 3:** corregir la separación de palabras (puntuación suelta) cambia los índices. Los libros migrados guardan sus propias palabras y no se ven afectados; solo importa al volver a importar un libro.
-- **Siguiente paso:** Fase 3, tokenizer y ritmo.
+- Corregir la separación de palabras (puntuación suelta) cambia los índices. Los libros migrados guardan sus propias palabras y no se ven afectados; solo importa al volver a importar un libro.
 
 ### 2026-12-30: Fase 1
 
