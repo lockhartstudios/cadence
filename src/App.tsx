@@ -13,8 +13,7 @@ export function App() {
   useEffect(startLibrary, [])
   useEffect(() => {
     const css = FONTS.find(({ id }) => id === font)!.css
-    // Georgia is on most phones; plain "serif" often means Times.
-    document.documentElement.style.setProperty('--book-font', css.replace(/,serif$/, ',Georgia,serif'))
+    document.documentElement.style.setProperty('--book-font', css)
   }, [font])
   useEffect(() => {
     clearNotice()

@@ -7,7 +7,19 @@ export const strings = {
   appName: 'Cadence',
   close: 'Close',
   loading: 'Loading…',
+  update: { ready: 'A new version of Cadence is ready.', apply: 'Update now' },
   nav: { label: 'Main', home: 'Home', library: 'Library', reading: 'Reading', search: 'Search' },
+
+  install: {
+    title: 'Use Cadence as an app',
+    safari: 'Tap Share (on newer iPhones, inside the ••• menu), then “Add to Home Screen”.',
+    otherBrowser: 'Open this page in Safari, tap Share, then “Add to Home Screen”.',
+    first: 'Do it before adding books: the app and the browser keep separate libraries.',
+    hasBooks:
+      'The app starts with an empty library. Save a backup in the reader’s settings to take your progress with you, and add your books again there.',
+    dismiss: 'Not now',
+  },
+  share: { button: 'Share Cadence', text: 'A speed reader that shows one word at a time.', copied: 'Link copied.' },
 
   library: {
     title: 'Your library',

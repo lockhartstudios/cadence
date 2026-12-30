@@ -71,7 +71,7 @@ function legacySettings(): Partial<Settings> {
   if (get('wpm')) settings.wpm = Number(get('wpm'))
   if (get('gap')) settings.gap = Number(get('gap'))
   if (get('follow') !== null) settings.follow = get('follow') !== ''
-  const font = FONTS.find(({ css }) => css === get('font'))
+  const font = FONTS.find(({ legacy }) => legacy === get('font'))
   if (font) settings.font = font.id
   return settings
 }
