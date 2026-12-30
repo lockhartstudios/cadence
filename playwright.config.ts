@@ -8,6 +8,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   use: { baseURL: url },
   projects: [
+    // The main target: WebKit is the engine of Safari. Needs `npx playwright install webkit`.
+    { name: 'iphone-safari', use: { ...devices['iPhone 15'] } },
     // Uses the installed Google Chrome, so no browser download is needed.
     { name: 'android-chrome', use: { ...devices['Pixel 7'], channel: 'chrome' } },
   ],

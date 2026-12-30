@@ -47,6 +47,25 @@ Las reglas de trabajo están en `CLAUDE.md`. Las referencias `L123` apuntan a `l
 
 **Estructura:** `src/core/` (tokenizer, timing, engine), `src/parsers/` (epub, pdf, txt), `src/storage/` (db, settings, migrateLegacy), `src/features/` (library, reader, highlights, settings), `src/components/`, `scripts/make-fixtures.ts`, `tests/`.
 
+## Objetivo: iPhone
+
+El uso principal es en **iPhone**: el enlace se comparte, se abre en Safari y se agrega a la pantalla de inicio. No pasa por la App Store. Android y Chrome deben seguir funcionando, pero ante un conflicto gana iPhone.
+
+Límites de iOS que condicionan el diseño:
+- No hay botón de instalar: solo se pueden mostrar instrucciones (Compartir → Agregar a inicio).
+- Safari y la app de inicio guardan datos por separado. Hay que agregarla a inicio **antes** de importar libros.
+- Safari puede borrar los datos de un sitio no instalado tras unos 7 días de uso sin visitarlo.
+- Cadence no puede aparecer en "Abrir con" ni recibir archivos desde Compartir.
+
+Para probar en un iPhone real, antes de publicar:
+- [ ] Agregar a inicio: ícono, nombre, pantalla completa, notch y barra inferior
+- [ ] Seleccionar texto con el dedo y resaltar, con el menú de iOS a la vista
+- [ ] Agregar libros desde Archivos e iCloud
+- [ ] Modo avión: abrir la app, leer y agregar un PDF
+- [ ] La pantalla no se apaga leyendo
+- [ ] Guardar y restaurar el respaldo
+- [ ] Usuario actual con ícono antiguo: dónde quedan sus datos al publicar la versión nueva
+
 ## Fases
 
 Cada casilla es aproximadamente un commit.
@@ -82,23 +101,24 @@ Cada casilla es aproximadamente un commit.
 - [x] Resaltados y ajustes
 - [x] Correcciones de la tabla de errores, con test para las de prioridad alta
 
-**Fase 6: web app móvil**
-- [ ] Manifest, iconos (incluido maskable) y fuentes locales
-- [ ] Service worker: uso offline y aviso de nueva versión
-- [ ] Wake Lock, `dvh`, botón Atrás, áreas táctiles de 44 px
-- [ ] Botón Instalar en Android, instrucciones en iPhone y botón Compartir enlace
+**Fase 6: web app para iPhone** (ver "Objetivo: iPhone")
+- [x] Pruebas también en WebKit, el motor de Safari
+- [ ] Manifest, iconos y fuentes locales
+- [ ] Service worker: uso sin conexión, incluidos EPUB y PDF, y aviso de versión nueva
+- [ ] Pantalla encendida al leer, notch y zonas seguras, áreas táctiles de 44 px
+- [ ] Guía para agregar a inicio, respaldo por el menú Compartir y botón para compartir Cadence
 
 **Fase 7: publicación**
 - [ ] Workflow: tests en cada PR y despliegue al entrar a `main`
 - [ ] El dueño del repo cambia Pages a "GitHub Actions" (requiere admin), coordinado con el merge
-- [ ] Prueba en teléfonos reales, README y merge
+- [ ] Prueba en un iPhone real (lista en "Objetivo: iPhone"), README y merge
 
-**Después:** rediseño visual, imágenes dentro del EPUB, traducción al español.
+**Después:** rediseño visual, botón de instalar en Android, imágenes dentro del EPUB, traducción al español.
 
 ## Riesgos
 
 - **Pérdida de datos al publicar:** se cubre con la misma URL, la migración no destructiva y su test.
-- **iPhone:** Chrome en iOS usa WebKit. Safari puede borrar datos de sitios no instalados tras unos días sin uso, y la app instalada puede no compartir datos con el navegador. Conviene invitar a instalar antes de importar libros y ofrecer respaldo.
+- **iPhone:** ver "Objetivo: iPhone". Un usuario actual cuyo ícono abre Safari puede ver la biblioteca vacía al volver a agregarla como app; el respaldo recupera el progreso, no los libros.
 - **Pruebas en el celular:** service worker, hash y Wake Lock exigen HTTPS o `localhost`. En Android, usar reenvío de puertos de Chrome; una IP local por HTTP no basta.
 
 ## Verificación

@@ -95,7 +95,7 @@ test('starts from a tapped word', async ({ page }) => {
   await page.getByLabel('Chapter', { exact: true }).selectOption({ label: '2. The Storm' })
   await page.getByRole('button', { name: 'Choose starting word' }).click()
   const { x, y } = await place(page, 'crack')
-  await page.mouse.click(x, y)
+  await page.touchscreen.tap(x, y)
   await expect(stage(page)).toHaveText('crack')
   await expect(text(page)).toBeHidden()
 })
@@ -187,15 +187,20 @@ test('pasted text opens ready to read', async ({ page }) => {
   await expect(stage(page)).toHaveText('Hello')
 })
 
-test('keeps the speed on a slow phone with the text visible', async ({ page }) => {
+test('keeps the speed on a slow phone with the text visible', async ({ page, browserName }) => {
   await add(page, 'long.epub')
   await open(page, 'The Very Long Walk')
   await page.getByRole('button', { name: 'Settings' }).click()
   await page.getByLabel(/^Speed/).fill('900')
   await page.getByLabel(/^Pause after/).fill('0')
   await page.keyboard.press('Escape')
-  const phone = await page.context().newCDPSession(page)
-  await phone.send('Emulation.setCPUThrottlingRate', { rate: 6 })
+  // Only Chrome can pretend to be six times slower; Safari runs at full speed.
+  const slowDown = async (rate: number) => {
+    if (browserName !== 'chromium') return
+    const phone = await page.context().newCDPSession(page)
+    await phone.send('Emulation.setCPUThrottlingRate', { rate })
+  }
+  await slowDown(6)
   const position = () =>
     page.evaluate(() => JSON.parse(Object.entries(localStorage).find(([k]) => k.startsWith('cadence:book:'))![1]).position)
   await stage(page).click()
@@ -203,6 +208,6 @@ test('keeps the speed on a slow phone with the text visible', async ({ page }) =
   await page.evaluate(() => document.querySelector<HTMLElement>('[aria-label="Word area"]')!.click())
   // 90 plain words in 6 s; commas and long words take a little more.
   expect(await position()).toBeGreaterThan(75)
-  await phone.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+  await slowDown(1)
   await page.screenshot({ path: 'test-results/reading.png' })
 })

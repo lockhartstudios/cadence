@@ -1,6 +1,6 @@
 # Cadence
 
-Lector rápido RSVP para celular. Se está migrando de un único `index.html` a React + TypeScript + Tailwind.
+Lector rápido RSVP. Web app para **iPhone**: se comparte por enlace, se abre en Safari y se agrega a la pantalla de inicio (sin App Store). Se está migrando de un único `index.html` a React + TypeScript + Tailwind.
 
 ## Reglas de trabajo
 
