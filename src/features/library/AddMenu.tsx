@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { importFiles, importText } from '../../app/importBooks'
 import { button, iconButton, panel, primaryButton } from '../../components/styles'
+import { useDismiss } from '../../components/useDismiss'
 import { strings } from '../../strings'
 
 const TYPES = '.epub,.pdf,.txt,application/epub+zip,application/pdf,text/plain'
@@ -10,16 +11,10 @@ export function AddMenu() {
   const [open, setOpen] = useState(false)
   const [pasting, setPasting] = useState(false)
   const [text, setText] = useState('')
-  const box = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    const closeOutside = (event: PointerEvent) => {
-      if (!box.current?.contains(event.target as Node)) setOpen(false)
-    }
-    document.addEventListener('pointerdown', closeOutside)
-    return () => document.removeEventListener('pointerdown', closeOutside)
-  }, [open])
+  const box = useDismiss(
+    open,
+    useCallback(() => setOpen(false), []),
+  )
 
   function pick(input: HTMLInputElement, fromFolder: boolean) {
     const files = [...(input.files ?? [])]
@@ -28,11 +23,11 @@ export function AddMenu() {
     if (files.length) void importFiles(files, fromFolder)
   }
 
-  const option = `${button} relative focus-within:outline-2 focus-within:outline-accent`
+  const option = `${button} relative flex items-center focus-within:outline-2 focus-within:outline-accent`
   const hiddenInput = 'absolute inset-0 size-full cursor-pointer opacity-0'
   return (
     <>
-      <div ref={box} className="relative" onKeyDown={(event) => event.key === 'Escape' && setOpen(false)}>
+      <div ref={box} className="relative">
         <button
           type="button"
           aria-label={strings.add.menu}

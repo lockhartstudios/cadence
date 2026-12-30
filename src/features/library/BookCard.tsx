@@ -8,7 +8,9 @@ import { updateBookState, useUserData } from '../../storage/userData'
 import { strings } from '../../strings'
 
 const CONFIRM_TIME = 3000
-const smallButton = 'rounded-lg border border-line px-2.5 py-1.5 text-xs text-soft'
+// Looks small, but the area that answers to a finger is 44 px high.
+const smallButton =
+  'relative rounded-lg border border-line px-2.5 py-1.5 text-xs text-soft after:absolute after:inset-x-0 after:-inset-y-[7px]'
 
 function status({ finished, position }: BookState, wordCount: number): string {
   if (finished) return strings.library.finished
@@ -39,7 +41,7 @@ export function BookCard({ book }: { book: BookMeta }) {
         <span className="mt-1.5 block truncate text-sm text-soft">{book.title}</span>
       </a>
       <span className="text-sm font-semibold">{status(state, book.wordCount)}</span>
-      <div className="mt-1 mb-2.5 flex flex-col items-center gap-2">
+      <div className="mt-1 mb-3 flex flex-col items-center gap-3.5">
         <button
           type="button"
           className={smallButton}

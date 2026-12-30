@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Nav } from '../../components/Nav'
 import { Notices } from '../../components/Notices'
 import { button, iconButton, primaryButton } from '../../components/styles'
+import { useDismiss } from '../../components/useDismiss'
 import type { ReaderEngine } from '../../core/engine'
 import { WPM } from '../../core/settings'
 import { getBookState, updateSettings, useUserData } from '../../storage/userData'
@@ -12,6 +13,7 @@ import { BookText } from './BookText'
 import { ChapterProgress, PositionSlider, TimeLeft } from './Progress'
 import { Stage } from './Stage'
 import { useEngine } from './useEngine'
+import { useWakeLock } from './useWakeLock'
 
 const text = strings.reader
 
@@ -27,6 +29,7 @@ export function Reader({ engine, bookId, title }: { engine: ReaderEngine; bookId
   const [listOpen, setListOpen] = useState(false)
 
   useEffect(() => engine.setPace(settings), [engine, settings])
+  useWakeLock(playing)
 
   // Starting to read, from any button or key, opens the full screen.
   const { follow } = settings
@@ -75,7 +78,7 @@ export function Reader({ engine, bookId, title }: { engine: ReaderEngine; bookId
       <main
         className={
           full
-            ? 'mx-auto flex h-dvh max-w-160 flex-col px-4 pt-16 pb-[calc(env(safe-area-inset-bottom,0px)+0.6rem)]'
+            ? 'fixed inset-0 mx-auto flex max-w-160 flex-col pt-[calc(env(safe-area-inset-top,0px)+4rem)] pr-[calc(env(safe-area-inset-right,0px)+1rem)] pb-[calc(env(safe-area-inset-bottom,0px)+0.6rem)] pl-[calc(env(safe-area-inset-left,0px)+1rem)]'
             : 'mx-auto max-w-160 p-4 pb-24'
         }
       >
@@ -168,19 +171,13 @@ export function Reader({ engine, bookId, title }: { engine: ReaderEngine; bookId
 
 function Tools({ onHighlights, onRestored }: { onHighlights: () => void; onRestored: () => void }) {
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const box = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!settingsOpen) return
-    const closeOutside = (event: PointerEvent) => {
-      if (!box.current?.contains(event.target as Node)) setSettingsOpen(false)
-    }
-    document.addEventListener('pointerdown', closeOutside)
-    return () => document.removeEventListener('pointerdown', closeOutside)
-  }, [settingsOpen])
+  const box = useDismiss(
+    settingsOpen,
+    useCallback(() => setSettingsOpen(false), []),
+  )
 
   return (
-    <div ref={box} className="flex" onKeyDown={(event) => event.key === 'Escape' && setSettingsOpen(false)}>
+    <div ref={box} className="flex">
       <button type="button" aria-label={strings.highlights.title} className={iconButton} onClick={onHighlights}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden>
           <path d="M14 4l6 6-9 9H5v-6zM4 22h16" />

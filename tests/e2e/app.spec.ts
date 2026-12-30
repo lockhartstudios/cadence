@@ -152,6 +152,9 @@ test('settings apply at once and are remembered', async ({ page }) => {
 })
 
 test('a saved backup can be restored', async ({ page }) => {
+  // As on a computer; sharing it from a phone is in phone.spec.ts.
+  await page.addInitScript(() => Object.defineProperty(navigator, 'canShare', { value: () => false }))
+  await page.reload()
   await add(page, 'epub2-ncx.epub')
   await open(page, 'An Accidental Garden')
   await page.getByLabel('Chapter', { exact: true }).selectOption({ label: 'Leaves' })

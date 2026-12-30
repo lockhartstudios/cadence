@@ -13,7 +13,7 @@ for (const [colorScheme, background] of [
     await page.emulateMedia({ colorScheme })
     await page.goto('./')
 
-    await expect(page.getByRole('heading', { name: 'Cadence' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Cadence', level: 1 })).toBeVisible()
     await expect(page.locator('body')).toHaveCSS('background-color', background)
     await expect(page.getByText('Load sample book')).toHaveCount(0)
     const overflow = await page.evaluate(

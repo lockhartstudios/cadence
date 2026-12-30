@@ -12,7 +12,7 @@ Las reglas de trabajo están en `CLAUDE.md`. Las referencias `L123` apuntan a `l
 
 **Conservar:** letra de foco (`show`, L292), ritmo con pausas por puntuación (`delay`, L305), reloj sin deriva (`tick`, L311), limpieza de notas y citas (`isNote`/`noCites`, L97-107), parser EPUB 2/3 (`epub`, L211), PDF con índice (`pdf`, L259), resaltados (`setHl`, L349), tiempo restante (`eta`, L130), tema oscuro y safe areas.
 
-**Errores encontrados** (✓ = reproducido en Chrome con la app original). Todos corregidos en la versión nueva, salvo el Wake Lock (Fase 6)
+**Errores encontrados** (✓ = reproducido en Chrome con la app original). Todos corregidos en la versión nueva
 
 | Prioridad | Problema | Dónde |
 |---|---|---|
@@ -103,10 +103,10 @@ Cada casilla es aproximadamente un commit.
 
 **Fase 6: web app para iPhone** (ver "Objetivo: iPhone")
 - [x] Pruebas también en WebKit, el motor de Safari
-- [ ] Manifest, iconos y fuentes locales
-- [ ] Service worker: uso sin conexión, incluidos EPUB y PDF, y aviso de versión nueva
-- [ ] Pantalla encendida al leer, notch y zonas seguras, áreas táctiles de 44 px
-- [ ] Guía para agregar a inicio, respaldo por el menú Compartir y botón para compartir Cadence
+- [x] Manifest, iconos y fuentes locales
+- [x] Service worker: uso sin conexión, incluidos EPUB y PDF, y aviso de versión nueva
+- [x] Pantalla encendida al leer, notch y zonas seguras, áreas táctiles de 44 px
+- [x] Guía para agregar a inicio, respaldo por el menú Compartir y botón para compartir Cadence
 
 **Fase 7: publicación**
 - [ ] Workflow: tests en cada PR y despliegue al entrar a `main`
@@ -129,6 +129,20 @@ En cada fase, según lo que ya exista: `npm run lint`, `npm test`, `npm run buil
 
 Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más reciente arriba.
 
+### 2026-12-30: Fase 6
+
+- **Cambio de prioridad:** el usuario aclaró que Cadence es para iPhone, abierta desde la pantalla de inicio. Ver "Objetivo: iPhone".
+- Los e2e corren en dos motores: `iphone-safari` (WebKit, instalar con `npx playwright install webkit`) y `android-chrome`. WebKit de Playwright **no es** un iPhone: no cubre el menú de selección de iOS, el teclado ni la app instalada.
+- **Sin conexión:** se guarda todo, incluido el lector de PDF (~2,7 MB sin comprimir), para que agregar un libro nunca dependa de internet. Fuentes incluidas: Literata, EB Garamond, Merriweather y Atkinson; las demás vienen con iOS.
+- **Versión nueva:** se busca al volver a la app y se aplica solo si el lector toca "Update now". `update.spec.ts` lo prueba completo; no quitarla, porque un fallo ahí deja a los usuarios atrapados en una versión vieja.
+- **Pantalla encendida:** Wake Lock solo mientras se lee. En apps de inicio con iOS anterior a 18.4 puede no funcionar; no se agregó el truco del video silencioso.
+- **Respaldo:** en teléfono abre el menú Compartir ("Guardar en Archivos"), en computador se descarga.
+- **Guía de instalación:** solo en iPhone o iPad, fuera de la app instalada y hasta tocar "Not now". Si ya hay libros, avisa que la app parte vacía.
+- Safari ignora la altura de los `<select>`, así que la flecha se dibuja en `index.css`. Tampoco da foco a los botones al hacer clic: los atajos se escuchan en `document`.
+- `vite-plugin-pwa` arrastra avisos moderados de `npm audit` (`glob`, `minimatch`). Solo se usan al compilar; las dependencias que llegan al usuario no tienen avisos.
+- En tests, no usar puertos bloqueados por los navegadores, como el 4190.
+- **Siguiente paso:** Fase 7, publicación. Coordinar con el dueño del repo y probar en un iPhone.
+
 ### 2026-12-30: Fase 5
 
 - **Texto del libro:** las palabras no son elementos separados. Cada párrafo se dibuja por tramos de igual aspecto y los toques o selecciones se traducen de caracteres a palabras (`src/core/blocks.ts`, `BookText.tsx`). Solo se redibuja el párrafo donde está la palabra actual.
@@ -139,7 +153,6 @@ Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más
 - Cuidado con `useEffect(() => scrollTo(...))`: Chrome reciente devuelve una promesa y React la toma como función de limpieza. Usar llaves.
 - **Rendimiento:** con la CPU frenada 6 veces, a 900 palabras por minuto y con el texto visible, el lector mantiene el ritmo (hay test).
 - **Por probar en teléfonos reales (Fase 7):** selección con el dedo, porque los tests usan mouse, y el selector de carpetas.
-- **Siguiente paso:** Fase 6, web app móvil.
 
 ### 2026-12-30: Fase 4
 

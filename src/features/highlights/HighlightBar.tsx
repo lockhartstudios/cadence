@@ -14,7 +14,8 @@ const HEIGHT = 70
 /** Colours to choose from, next to the selected text. */
 export function HighlightBar({ top, bottom, onChoose }: Props) {
   const y = Math.max(8, bottom + HEIGHT < innerHeight ? bottom + 16 : top - HEIGHT)
-  const dot = 'grid size-7 place-items-center rounded-full'
+  // The area that answers to a finger is larger than the dot.
+  const dot = 'relative grid size-7 place-items-center rounded-full after:absolute after:-inset-x-1.5 after:-inset-y-2'
   return (
     <div
       data-highlight-bar

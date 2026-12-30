@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { errorText } from '../../app/errorText'
+import { saveFile } from '../../app/share'
 import { button, panel } from '../../components/styles'
 import { FONTS, GAP, WPM, type FontId } from '../../core/settings'
 import { backupFileName, exportBackup, importBackup } from '../../storage/backup'
@@ -67,12 +68,7 @@ function Backup({ onRestored }: { onRestored: () => void }) {
 
   async function save() {
     try {
-      const url = URL.createObjectURL(new Blob([await exportBackup()], { type: 'application/json' }))
-      const link = document.createElement('a')
-      link.href = url
-      link.download = backupFileName()
-      link.click()
-      setTimeout(() => URL.revokeObjectURL(url), 10_000)
+      await saveFile(new File([await exportBackup()], backupFileName(), { type: 'application/json' }))
     } catch (error) {
       setResult(errorText(error))
     }
@@ -99,7 +95,7 @@ function Backup({ onRestored }: { onRestored: () => void }) {
         <button type="button" className={button} onClick={() => void save()}>
           {text.export}
         </button>
-        <label className={`${button} relative focus-within:outline-2 focus-within:outline-accent`}>
+        <label className={`${button} relative flex items-center focus-within:outline-2 focus-within:outline-accent`}>
           {text.import}
           <input
             type="file"

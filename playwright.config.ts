@@ -5,6 +5,7 @@ const url = 'http://localhost:4173/cadence/'
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
+  timeout: 20_000,
   forbidOnly: !!process.env.CI,
   use: { baseURL: url },
   projects: [

@@ -1,16 +1,18 @@
 import { useState, type ReactNode } from 'react'
+import { shareApp } from '../../app/share'
 import { importFiles } from '../../app/importBooks'
 import { useLibrary } from '../../app/library'
 import { paths } from '../../app/route'
 import { Nav } from '../../components/Nav'
 import { Notices } from '../../components/Notices'
-import { primaryButton } from '../../components/styles'
+import { button, primaryButton } from '../../components/styles'
 import { SampleBooks } from '../../dev/SampleBooks'
 import type { BookMeta } from '../../storage/library'
 import { useUserData } from '../../storage/userData'
 import { strings } from '../../strings'
 import { AddMenu } from './AddMenu'
 import { BookCard, Cover } from './BookCard'
+import { InstallGuide } from './InstallGuide'
 import { homeBooks } from './recent'
 
 export function LibraryView({ view }: { view: 'home' | 'library' | 'search' }) {
@@ -23,6 +25,7 @@ export function LibraryView({ view }: { view: 'home' | 'library' | 'search' }) {
           <AddMenu />
         </header>
         <Notices />
+        {books && view !== 'search' && <InstallGuide hasBooks={books.length > 0} />}
         {!books ? (
           <p className="text-soft">{strings.loading}</p>
         ) : !books.length ? (
@@ -35,6 +38,11 @@ export function LibraryView({ view }: { view: 'home' | 'library' | 'search' }) {
           <Section title={strings.library.title}>
             <Shelf books={books} />
           </Section>
+        )}
+        {books && view !== 'search' && (
+          <button type="button" className={`${button} mt-4 block`} onClick={() => void shareApp()}>
+            {strings.share.button}
+          </button>
         )}
         {import.meta.env.DEV && <SampleBooks onFile={(file) => importFiles([file])} />}
       </main>
