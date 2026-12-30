@@ -55,7 +55,7 @@ Cada casilla es aproximadamente un commit.
 **Fase 1: base**
 - [x] `.nvmrc`, Vite + React + TS; mover el HTML actual a `legacy/index.html` como referencia
 - [x] Tailwind con los colores actuales como tokens (claro/oscuro)
-- [ ] ESLint, Vitest, Playwright con viewport móvil
+- [x] ESLint, Vitest, Playwright con viewport móvil
 
 **Fase 2: mocks**
 - [ ] Script que genera: EPUB 3 con `nav`, portada, cursivas y notas; EPUB 2 con NCX; EPUB en español; EPUB largo (~120.000 palabras); EPUB con marca de DRM; EPUB dañado; PDF con índice; TXT
@@ -114,6 +114,9 @@ Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más
 - `legacy/index.html` es solo referencia: no se edita ni se incluye en la compilación. Los iconos pasaron a `public/`.
 - Colores como tokens en `src/index.css`, con los valores del original. `--red` pasó a llamarse `accent` (era morado, no rojo) y el rojo de la letra de foco es `focus`. El tema sigue al sistema y `data-theme` en `<html>` lo fuerza, igual que antes.
 - Las fuentes web se agregan en la Fase 6 como archivos locales; mientras tanto se ve Georgia si Literata no está instalada.
+- Comandos: `npm run dev`, `npm run lint`, `npm test`, `npm run test:e2e`, `npm run build`. Lint, unitarios y e2e son independientes y se pueden correr en paralelo.
+- Playwright usa el Google Chrome instalado (viewport Pixel 7) para no descargar navegadores, y prueba la versión compilada en `/cadence/`.
+- **Siguiente paso:** Fase 2, script de mocks.
 
 ### 2026-12-30: Fase 0
 

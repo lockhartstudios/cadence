@@ -1,0 +1,18 @@
+import { defineConfig, devices } from '@playwright/test'
+
+const url = 'http://localhost:4173/cadence/'
+
+export default defineConfig({
+  testDir: 'tests/e2e',
+  forbidOnly: !!process.env.CI,
+  use: { baseURL: url },
+  projects: [
+    // Uses the installed Google Chrome, so no browser download is needed.
+    { name: 'android-chrome', use: { ...devices['Pixel 7'], channel: 'chrome' } },
+  ],
+  webServer: {
+    command: 'npm run build && npm run preview -- --port 4173 --strictPort',
+    url,
+    reuseExistingServer: false,
+  },
+})
