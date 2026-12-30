@@ -12,20 +12,22 @@ Las reglas de trabajo están en `CLAUDE.md`. Las referencias `L123` apuntan a `l
 
 **Conservar:** letra de foco (`show`, L292), ritmo con pausas por puntuación (`delay`, L305), reloj sin deriva (`tick`, L311), limpieza de notas y citas (`isNote`/`noCites`, L97-107), parser EPUB 2/3 (`epub`, L211), PDF con índice (`pdf`, L259), resaltados (`setHl`, L349), tiempo restante (`eta`, L130), tema oscuro y safe areas.
 
-**Errores encontrados al leer el código**
+**Errores encontrados** (✓ = reproducido en Chrome con la app original)
 
 | Prioridad | Problema | Dónde |
 |---|---|---|
-| Alta | Importar otro libro con el mismo nombre de archivo borra el anterior y le traspasa su progreso | `add`, L196-203 |
-| Alta | Dos textos pegados con igual cantidad de palabras comparten id y se sobrescriben | `open`, L282 |
-| Alta | Con un libro abierto, la barra espaciadora en el buscador inicia la lectura en vez de escribir | L401, falta excluir `INPUT` |
+| Alta ✓ | Importar otro libro con el mismo nombre de archivo borra el anterior y le traspasa su progreso | `add`, L196-203 |
+| Alta ✓ | Dos textos pegados con igual cantidad de palabras comparten id y se sobrescriben | `open`, L282 |
+| Alta ✓ | Con un libro abierto, la barra espaciadora en el buscador inicia la lectura en vez de escribir | L401, falta excluir `INPUT` |
 | Alta | No hay Wake Lock: la pantalla puede apagarse mientras se lee | no existe |
-| Media | El mensaje de DRM nunca se muestra al importar; solo dice "Couldn't open" | `add`, L205 |
+| Media ✓ | El mensaje de DRM nunca se muestra al importar; solo dice "Couldn't open" | `add`, L205 |
 | Media | El PDF se procesa en el hilo principal y congela la interfaz | L91 |
 | Media | Un `<span>` por palabra del capítulo, y se recorren todos al seleccionar o pintar | `render`, `paint`, L356 |
 | Media | Mover el control de velocidad recalcula los tiempos de todo el libro | `eta`, L131 |
 | Media | Claves genéricas (`font`, `pos`, `read`) en un origen compartido con otros sitios de lockhartstudios | todo `localStorage` |
 | Baja | Abreviaturas solo en inglés (`Sr.`, `Sra.` pausan como fin de frase) | L307 |
+| Baja ✓ | Al quitar citas como `[12]` queda la puntuación suelta como palabra (`survey ,`) | `noCites`, L102 |
+| Baja ✓ | En diálogos en español, la raya inicial y la coma tras `—` quedan como palabras sueltas | `split`, L95 |
 | Baja | Función `sentence` sin uso y CSS que se pisa a sí mismo | L321, L53-64 |
 
 **Carencias para celular:** sin manifest ni service worker (no funciona offline y depende de CDNs y Google Fonts), el botón Atrás de Android no navega entre vistas, altura en `vh` en vez de `dvh`, no hay respaldo de datos. Tampoco hay tests, lint ni compilación.
@@ -58,7 +60,7 @@ Cada casilla es aproximadamente un commit.
 - [x] ESLint, Vitest, Playwright con viewport móvil
 
 **Fase 2: mocks**
-- [ ] Script que genera: EPUB 3 con `nav`, portada, cursivas y notas; EPUB 2 con NCX; EPUB en español; EPUB largo (~120.000 palabras); EPUB con marca de DRM; EPUB dañado; PDF con índice; TXT
+- [x] Script que genera: EPUB 3 con `nav`, portada, cursivas y notas; EPUB 2 con NCX; EPUB en español; EPUB largo (~120.000 palabras); EPUB con marca de DRM; EPUB dañado; PDF con índice; TXT
 - [ ] Botón "Load sample book" visible solo en desarrollo
 
 **Fase 3: núcleo sin interfaz**
@@ -107,6 +109,12 @@ En cada fase, según lo que ya exista: `npm run lint`, `npm test`, `npm run buil
 
 Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más reciente arriba.
 
+### 2026-12-30: Fase 2
+
+- Mocks en `tests/fixtures/`, generados con `npm run fixtures` desde `scripts/make-fixtures.ts`. Se suben al repo (~230 KB, texto propio o inventado) y un test avisa si quedan desactualizados.
+- Validados abriéndolos en la app original con Chrome. Resultados de referencia para la paridad (palabras / capítulos): `epub3-rich` 158 / 3, `epub2-ncx` 57 / 3, `spanish` 67 / 2, `long` 121109 / 40, `outline.pdf` 56 / 3, `plain.txt` 44 / 0. `drm` y `damaged` se rechazan.
+- **Por decidir en la Fase 3:** corregir la separación de palabras (puntuación suelta) cambia los índices. Los libros migrados guardan sus propias palabras y no se ven afectados; solo importa al volver a importar un libro.
+
 ### 2026-12-30: Fase 1
 
 - Node 24 se instaló con nvm sin cambiar la versión por defecto del usuario (20). En cada terminal: `nvm use`.
@@ -116,11 +124,9 @@ Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más
 - Las fuentes web se agregan en la Fase 6 como archivos locales; mientras tanto se ve Georgia si Literata no está instalada.
 - Comandos: `npm run dev`, `npm run lint`, `npm test`, `npm run test:e2e`, `npm run build`. Lint, unitarios y e2e son independientes y se pueden correr en paralelo.
 - Playwright usa el Google Chrome instalado (viewport Pixel 7) para no descargar navegadores, y prueba la versión compilada en `/cadence/`.
-- **Siguiente paso:** Fase 2, script de mocks.
 
 ### 2026-12-30: Fase 0
 
 - Análisis de la app y plan aprobados.
 - El usuario eligió: guardado mixto (IndexedDB + localStorage), TypeScript, interfaz en inglés con textos centralizados y despliegue con GitHub Actions en el mismo repo.
 - La cuenta de trabajo tiene escritura pero no admin: el cambio de Pages depende del dueño (`lockhartstudios`).
-- Los errores de la tabla salen de leer el código; falta reproducirlos en el navegador.

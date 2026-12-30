@@ -1,0 +1,78 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /Outlines 4 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 3 /Kids [5 0 R 8 0 R 11 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Outlines /Count 3 /First 7 0 R /Last 13 0 R >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 420 780] /Resources << /Font << /F1 3 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 269 >>
+stream
+BT /F1 20 Tf 60 720 Td (Tides) Tj ET
+BT /F1 12 Tf 60 696 Td (The sea keeps two appointments every day. It is never) Tj ET
+BT /F1 12 Tf 60 672 Td (early, and it has never apolo-) Tj ET
+BT /F1 12 Tf 60 648 Td (gised for being late.) Tj ET
+BT /F1 6 Tf 180 654 Td (7) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Title (Tides) /Parent 4 0 R /Dest [5 0 R /Fit] /Next 10 0 R >>
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 420 780] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 178 >>
+stream
+BT /F1 20 Tf 60 720 Td (Charts) Tj ET
+BT /F1 12 Tf 60 696 Td (A chart is a promise made by someone who was there) Tj ET
+BT /F1 12 Tf 60 672 Td (before you. Read it slowly.) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Title (Charts) /Parent 4 0 R /Dest [8 0 R /Fit] /Prev 7 0 R /Next 13 0 R >>
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 420 780] /Resources << /Font << /F1 3 0 R >> >> /Contents 12 0 R >>
+endobj
+12 0 obj
+<< /Length 193 >>
+stream
+BT /F1 20 Tf 60 720 Td (Harbours) Tj ET
+BT /F1 12 Tf 60 696 Td (Every harbour looks the same at night: a few lights,) Tj ET
+BT /F1 12 Tf 60 672 Td (a little noise, and the smell of rope.) Tj ET
+endstream
+endobj
+13 0 obj
+<< /Title (Harbours) /Parent 4 0 R /Dest [11 0 R /Fit] /Prev 10 0 R >>
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000009 00000 n 
+0000000074 00000 n 
+0000000144 00000 n 
+0000000214 00000 n 
+0000000286 00000 n 
+0000000412 00000 n 
+0000000732 00000 n 
+0000000814 00000 n 
+0000000940 00000 n 
+0000001169 00000 n 
+0000001265 00000 n 
+0000001393 00000 n 
+0000001638 00000 n 
+trailer
+<< /Size 14 /Root 1 0 R >>
+startxref
+1725
+%%EOF
