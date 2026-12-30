@@ -15,6 +15,7 @@ for (const [colorScheme, background] of [
 
     await expect(page.getByRole('heading', { name: 'Cadence' })).toBeVisible()
     await expect(page.locator('body')).toHaveCSS('background-color', background)
+    await expect(page.getByText('Load sample book')).toHaveCount(0)
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     )

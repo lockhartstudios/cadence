@@ -61,7 +61,7 @@ Cada casilla es aproximadamente un commit.
 
 **Fase 2: mocks**
 - [x] Script que genera: EPUB 3 con `nav`, portada, cursivas y notas; EPUB 2 con NCX; EPUB en español; EPUB largo (~120.000 palabras); EPUB con marca de DRM; EPUB dañado; PDF con índice; TXT
-- [ ] Botón "Load sample book" visible solo en desarrollo
+- [x] Botón "Load sample book" visible solo en desarrollo
 
 **Fase 3: núcleo sin interfaz**
 - [ ] Tokenizer y ritmo con tests
@@ -113,7 +113,10 @@ Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más
 
 - Mocks en `tests/fixtures/`, generados con `npm run fixtures` desde `scripts/make-fixtures.ts`. Se suben al repo (~230 KB, texto propio o inventado) y un test avisa si quedan desactualizados.
 - Validados abriéndolos en la app original con Chrome. Resultados de referencia para la paridad (palabras / capítulos): `epub3-rich` 158 / 3, `epub2-ncx` 57 / 3, `spanish` 67 / 2, `long` 121109 / 40, `outline.pdf` 56 / 3, `plain.txt` 44 / 0. `drm` y `damaged` se rechazan.
+- Panel "Load sample book" en `src/dev/`, solo con `npm run dev`. Por ahora descarga el archivo y muestra su tamaño; en la Fase 5 se conecta a la importación con `onFile`.
+- Para ver los mocks ya funcionando: `npm run dev`, abrir `/cadence/legacy/index.html` y agregar los archivos de `tests/fixtures/`.
 - **Por decidir en la Fase 3:** corregir la separación de palabras (puntuación suelta) cambia los índices. Los libros migrados guardan sus propias palabras y no se ven afectados; solo importa al volver a importar un libro.
+- **Siguiente paso:** Fase 3, tokenizer y ritmo.
 
 ### 2026-12-30: Fase 1
 
