@@ -71,7 +71,7 @@ Cada casilla es aproximadamente un commit.
 
 **Fase 4: guardado**
 - [x] IndexedDB y ajustes versionados, con aviso si falta espacio
-- [ ] Migración desde la base `reader` y las claves antiguas: copia, se puede repetir y no borra los originales
+- [x] Migración desde la base `reader` y las claves antiguas: copia, se puede repetir y no borra los originales
 - [ ] Exportar e importar respaldo (progreso, resaltados, ajustes)
 
 **Fase 5: interfaz con paridad funcional**
