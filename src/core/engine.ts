@@ -84,6 +84,15 @@ export class ReaderEngine {
     this.events.onPosition?.(this.state.index)
   }
 
+  /** Moves to a word without changing whether it is playing. */
+  jump(index: number): void {
+    this.moveTo(index)
+    this.events.onPosition?.(this.state.index)
+    if (!this.state.playing) return
+    this.due = performance.now()
+    this.schedule()
+  }
+
   goToChapter(chapter: number): void {
     const target = this.book.chapters[chapter]
     if (target) this.seek(target.start)
