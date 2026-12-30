@@ -75,8 +75,10 @@ export function moveBookState(state: BookState, newIndex: (index: number) => num
 
 /** Joins two states of one book: the latest position, and every highlight that fits. */
 export function mergeBookStates(current: BookState, other: BookState): BookState {
-  // Without dates to tell them apart, the one further ahead is the one in use.
-  const newer = other.openedAt - current.openedAt || other.position - current.position
+  // A book that was only opened, still at the first word, never hides real progress. Without
+  // dates to tell them apart, the one further ahead is the one in use.
+  const started = Number(other.position > 0) - Number(current.position > 0)
+  const newer = started || other.openedAt - current.openedAt || other.position - current.position
   const latest = newer > 0 ? other : current
   return {
     ...latest,

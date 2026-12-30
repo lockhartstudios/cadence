@@ -293,6 +293,16 @@ test('a backup of a book copied from the original app also finds its book', asyn
   expect(Object.keys(app.useUserData.getState().books)).toEqual([meta.id])
 })
 
+test('restoring after only opening the book brings the place back', async () => {
+  const app = await start()
+  const { meta } = await app.addFile(fixture('epub2-ncx.epub'))
+  app.updateBookState(meta.id, { position: 25, openedAt: 1000 })
+  const backup = await app.exportBackup()
+  app.updateBookState(meta.id, { position: 0, openedAt: 9000 })
+  await app.importBackup(backup)
+  expect(app.getBookState(meta.id).position).toBe(25)
+})
+
 test('restoring does not lose newer progress or highlights', async () => {
   const app = await start()
   const { meta } = await app.addFile(fixture('epub2-ncx.epub'))
