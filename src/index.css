@@ -1,0 +1,56 @@
+@import 'tailwindcss';
+
+/* Colours carried over unchanged from legacy/index.html. */
+:root {
+  --bg: #d9d0d0;
+  --page: #d9d3d0;
+  --ink: #2c262b;
+  --soft: #4d454b;
+  --line: #8e848c;
+  --accent: #5b2a4a;
+  --focus: #b71c1c;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #231f22;
+    --page: #2e292d;
+    --ink: #d9d0d5;
+    --soft: #d9d2d0;
+    --line: #6e656c;
+    --accent: #d8d0d9;
+    --focus: #ff5c52;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #231f22;
+  --page: #2e292d;
+  --ink: #d9d0d5;
+  --soft: #d9d2d0;
+  --line: #6e656c;
+  --accent: #d8d0d9;
+  --focus: #ff5c52;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-page: var(--page);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-focus: var(--focus);
+  --font-reading: Literata, Georgia, serif;
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-ink font-reading;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}

@@ -54,7 +54,7 @@ Cada casilla es aproximadamente un commit.
 
 **Fase 1: base**
 - [x] `.nvmrc`, Vite + React + TS; mover el HTML actual a `legacy/index.html` como referencia
-- [ ] Tailwind con los colores actuales como tokens (claro/oscuro)
+- [x] Tailwind con los colores actuales como tokens (claro/oscuro)
 - [ ] ESLint, Vitest, Playwright con viewport móvil
 
 **Fase 2: mocks**
@@ -112,6 +112,8 @@ Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más
 - Node 24 se instaló con nvm sin cambiar la versión por defecto del usuario (20). En cada terminal: `nvm use`.
 - TypeScript queda en 6.0 y no en 7: `typescript-eslint` 8.79 exige `<6.1`.
 - `legacy/index.html` es solo referencia: no se edita ni se incluye en la compilación. Los iconos pasaron a `public/`.
+- Colores como tokens en `src/index.css`, con los valores del original. `--red` pasó a llamarse `accent` (era morado, no rojo) y el rojo de la letra de foco es `focus`. El tema sigue al sistema y `data-theme` en `<html>` lo fuerza, igual que antes.
+- Las fuentes web se agregan en la Fase 6 como archivos locales; mientras tanto se ve Georgia si Literata no está instalada.
 
 ### 2026-12-30: Fase 0
 
