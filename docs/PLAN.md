@@ -72,7 +72,7 @@ Cada casilla es aproximadamente un commit.
 **Fase 4: guardado**
 - [x] IndexedDB y ajustes versionados, con aviso si falta espacio
 - [x] Migración desde la base `reader` y las claves antiguas: copia, se puede repetir y no borra los originales
-- [ ] Exportar e importar respaldo (progreso, resaltados, ajustes)
+- [x] Exportar e importar respaldo (progreso, resaltados, ajustes)
 
 **Fase 5: interfaz con paridad funcional**
 - [ ] Navegación y vistas Home, Library, Search
@@ -109,6 +109,18 @@ En cada fase, según lo que ya exista: `npm run lint`, `npm test`, `npm run buil
 
 Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más reciente arriba.
 
+### 2026-12-30: Fase 4
+
+- **Dónde queda cada cosa:** IndexedDB `cadence` (almacenes `books` y `meta`); `localStorage` con `cadence:settings` y una clave por libro, `cadence:book:<id>`, para que guardar sea barato y dos pestañas no se pisen.
+- **Id:** SHA-256 del archivo. Además, `textHash` identifica el mismo texto aunque el archivo sea otra copia.
+- **Migración** (`src/storage/migrateLegacy.ts`): solo lee la base `reader` y las claves antiguas. Recuerda lo ya copiado en `cadence:migration`: si un libro falla se reintenta al abrir, y uno eliminado no reaparece.
+- **Volver a importar un libro migrado:** lo reemplaza y conserva el lugar exacto, comparando letras. Si el texto varía un poco (90 % de palabras en común o más), se ajusta en proporción. Con menos, se trata como otro libro aunque el archivo se llame igual.
+- **Respaldo** (`src/storage/backup.ts`): JSON con ajustes, progreso y resaltados, sin los libros. El progreso de un libro ausente queda en espera hasta que se agregue. Al restaurar gana la posición más reciente y se suman los resaltados que no se crucen; los ajustes se reemplazan.
+- El título de un texto pegado son sus primeras palabras, para distinguirlos.
+- La migración duplica el espacio usado, porque no borra los originales. Decidir más adelante, con la versión nueva estable, si se ofrece liberarlo.
+- **Pendiente de conectar en la Fase 5:** llamar al iniciar a `migrateLegacy`, `protectStorage` y `watchOtherTabs`; mostrar los avisos de espacio y de guardado fallido (textos ya en `strings.ts`).
+- **Siguiente paso:** Fase 5, interfaz.
+
 ### 2026-12-30: Fase 3
 
 - **Paridad:** `npm run golden` guarda en `tests/golden/legacy.json` lo que produce la app original (requiere Chrome e internet). Palabras, capítulos, bloques, estilos, letra de foco y pausas coinciden.
@@ -119,7 +131,6 @@ Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más
 - `pdfjs-dist` se usa en su variante `legacy` por compatibilidad con teléfonos de algunos años. Su worker pesa ~1,3 MB, así que EPUB y PDF se descargan solo al usarlos. En la Fase 6, decidir si se guardan para uso offline.
 - El PDF y las portadas se prueban en Chrome con una página aparte (`tests/e2e/harness`), porque necesitan un navegador real.
 - El motor (`src/core/engine.ts`) se detiene al final de cada capítulo, igual que el original.
-- **Siguiente paso:** Fase 4, guardado y migración.
 
 ### 2026-12-30: Fase 2
 
