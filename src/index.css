@@ -45,12 +45,56 @@
   --color-accent: var(--accent);
   --color-focus: var(--focus);
   --font-reading: Literata, Georgia, serif;
+  /* The font chosen in settings; only for the book itself. */
+  --font-book: var(--book-font, Literata, Georgia, serif);
 }
 
 @layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  button,
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  input[type='range'],
+  input[type='checkbox'] {
+    accent-color: var(--accent);
+  }
+
+  progress {
+    appearance: none;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: var(--line);
+  }
+  progress::-webkit-progress-bar {
+    background: var(--line);
+  }
+  progress::-webkit-progress-value {
+    background: var(--accent);
+  }
+  progress::-moz-progress-bar {
+    background: var(--accent);
+  }
+
   body {
     @apply bg-bg text-ink font-reading;
     padding-top: env(safe-area-inset-top, 0px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
+}
+
+/* Whole words picked in the book text; see BookText.tsx. */
+::highlight(picked) {
+  background: #2f7cf6;
+  color: #fff;
+}
+[data-block] ::selection {
+  background: #2f7cf6;
+  color: #fff;
 }
