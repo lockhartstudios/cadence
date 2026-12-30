@@ -1,0 +1,116 @@
+# Cadence: análisis y plan de migración a React
+
+## Contexto
+
+Cadence es un lector rápido RSVP: muestra una palabra a la vez, con una letra de foco en rojo. Hoy es un único `index.html` de 415 líneas (CSS, HTML y JS minimizado a mano), subido por la web de GitHub y publicado con Pages en https://lockhartstudios.github.io/cadence/. El `<meta name="claude:search">` sugiere que nació como artifact de Claude.
+
+La idea y varias soluciones son buenas, pero el código es difícil de mantener y le falta lo básico para usarse como app en el celular. Se quiere migrar a React + Tailwind como web app compartida por enlace e instalable desde Chrome, sin tiendas. El rediseño visual queda para otra iteración.
+
+Las reglas de trabajo están en `CLAUDE.md`. Las referencias `L123` apuntan al `index.html` original (commit `5780897`).
+
+## Análisis de la app actual
+
+**Conservar:** letra de foco (`show`, L292), ritmo con pausas por puntuación (`delay`, L305), reloj sin deriva (`tick`, L311), limpieza de notas y citas (`isNote`/`noCites`, L97-107), parser EPUB 2/3 (`epub`, L211), PDF con índice (`pdf`, L259), resaltados (`setHl`, L349), tiempo restante (`eta`, L130), tema oscuro y safe areas.
+
+**Errores encontrados al leer el código**
+
+| Prioridad | Problema | Dónde |
+|---|---|---|
+| Alta | Importar otro libro con el mismo nombre de archivo borra el anterior y le traspasa su progreso | `add`, L196-203 |
+| Alta | Dos textos pegados con igual cantidad de palabras comparten id y se sobrescriben | `open`, L282 |
+| Alta | Con un libro abierto, la barra espaciadora en el buscador inicia la lectura en vez de escribir | L401, falta excluir `INPUT` |
+| Alta | No hay Wake Lock: la pantalla puede apagarse mientras se lee | no existe |
+| Media | El mensaje de DRM nunca se muestra al importar; solo dice "Couldn't open" | `add`, L205 |
+| Media | El PDF se procesa en el hilo principal y congela la interfaz | L91 |
+| Media | Un `<span>` por palabra del capítulo, y se recorren todos al seleccionar o pintar | `render`, `paint`, L356 |
+| Media | Mover el control de velocidad recalcula los tiempos de todo el libro | `eta`, L131 |
+| Media | Claves genéricas (`font`, `pos`, `read`) en un origen compartido con otros sitios de lockhartstudios | todo `localStorage` |
+| Baja | Abreviaturas solo en inglés (`Sr.`, `Sra.` pausan como fin de frase) | L307 |
+| Baja | Función `sentence` sin uso y CSS que se pisa a sí mismo | L321, L53-64 |
+
+**Carencias para celular:** sin manifest ni service worker (no funciona offline y depende de CDNs y Google Fonts), el botón Atrás de Android no navega entre vistas, altura en `vh` en vez de `dvh`, no hay respaldo de datos. Tampoco hay tests, lint ni compilación.
+
+## Decisiones
+
+| Tema | Decisión |
+|---|---|
+| Stack | React 19, TypeScript, Vite, Tailwind 4, Zustand; Vitest y Playwright para tests |
+| Node | 24 LTS fijado en `.nvmrc`. El 20.19.3 instalado no sirve para las versiones actuales de Vitest y pdfjs-dist |
+| Guardado | Mixto y 100% local. `localStorage`: ajustes, progreso, recientes, resaltados, con prefijo `cadence:` y versión. IndexedDB: libros y portadas. Un libro de 120.000 palabras cortas ocupa ~1,1 MB como JSON y el límite de localStorage es ~5 MB |
+| Id de libro | Hash del contenido. Los libros migrados conservan su id antiguo |
+| Idioma | Inglés, con los textos en `src/strings.ts` |
+| Navegación | Hash (`#/library`), compatible con Pages y con el botón Atrás |
+| Despliegue | GitHub Actions en el mismo repo, `base: '/cadence/'`. **Conservar la URL es obligatorio**: los datos de los usuarios están atados al origen |
+| Motor de lectura | Clase TypeScript fuera de React; solo el componente de la palabra se actualiza en cada tick |
+
+**Estructura:** `src/core/` (tokenizer, timing, engine), `src/parsers/` (epub, pdf, txt), `src/storage/` (db, settings, migrateLegacy), `src/features/` (library, reader, highlights, settings), `src/components/`, `scripts/make-fixtures.ts`, `tests/`.
+
+## Fases
+
+Cada casilla es aproximadamente un commit.
+
+**Fase 0: plan**
+- [x] Rama, `docs/PLAN.md`, `CLAUDE.md`, configuración sin coautoría
+
+**Fase 1: base**
+- [ ] `.nvmrc`, Vite + React + TS; mover el HTML actual a `legacy/index.html` como referencia
+- [ ] Tailwind con los colores actuales como tokens (claro/oscuro)
+- [ ] ESLint, Vitest, Playwright con viewport móvil
+
+**Fase 2: mocks**
+- [ ] Script que genera: EPUB 3 con `nav`, portada, cursivas y notas; EPUB 2 con NCX; EPUB en español; EPUB largo (~120.000 palabras); EPUB con marca de DRM; EPUB dañado; PDF con índice; TXT
+- [ ] Botón "Load sample book" visible solo en desarrollo
+
+**Fase 3: núcleo sin interfaz**
+- [ ] Tokenizer y ritmo con tests
+- [ ] Parsers EPUB, PDF (con worker real) y TXT, con errores claros (DRM, vacío, dañado)
+- [ ] Test de paridad: mismas palabras y capítulos que `legacy/`, porque progreso y resaltados se guardan por índice de palabra
+- [ ] Motor de lectura: play, pausa, saltos, cambio de velocidad
+
+**Fase 4: guardado**
+- [ ] IndexedDB y ajustes versionados, con aviso si falta espacio
+- [ ] Migración desde la base `reader` y las claves antiguas: copia, se puede repetir y no borra los originales
+- [ ] Exportar e importar respaldo (progreso, resaltados, ajustes)
+
+**Fase 5: interfaz con paridad funcional**
+- [ ] Navegación y vistas Home, Library, Search
+- [ ] Importar archivos, carpeta (si el navegador lo permite) y texto pegado
+- [ ] Lector: palabra, controles, capítulos, progreso, pantalla completa
+- [ ] Texto del libro por bloques y elección de palabra inicial
+- [ ] Resaltados y ajustes
+- [ ] Correcciones de la tabla de errores, con test para las de prioridad alta
+
+**Fase 6: web app móvil**
+- [ ] Manifest, iconos (incluido maskable) y fuentes locales
+- [ ] Service worker: uso offline y aviso de nueva versión
+- [ ] Wake Lock, `dvh`, botón Atrás, áreas táctiles de 44 px
+- [ ] Botón Instalar en Android, instrucciones en iPhone y botón Compartir enlace
+
+**Fase 7: publicación**
+- [ ] Workflow: tests en cada PR y despliegue al entrar a `main`
+- [ ] El dueño del repo cambia Pages a "GitHub Actions" (requiere admin), coordinado con el merge
+- [ ] Prueba en teléfonos reales, README y merge
+
+**Después:** rediseño visual, imágenes dentro del EPUB, traducción al español.
+
+## Riesgos
+
+- **Pérdida de datos al publicar:** se cubre con la misma URL, la migración no destructiva y su test.
+- **iPhone:** Chrome en iOS usa WebKit. Safari puede borrar datos de sitios no instalados tras unos días sin uso, y la app instalada puede no compartir datos con el navegador. Conviene invitar a instalar antes de importar libros y ofrecer respaldo.
+- **Pruebas en el celular:** service worker, hash y Wake Lock exigen HTTPS o `localhost`. En Android, usar reenvío de puertos de Chrome; una IP local por HTTP no basta.
+
+## Verificación
+
+En cada fase, según lo que ya exista: `npm run lint`, `npm test`, `npm run build` y Playwright en viewport móvil: importar un mock, leer, pausar, recargar y conservar la posición; resaltar; repetir sin conexión. Para la migración, sembrar datos con `legacy/index.html` en el mismo origen y abrir la app nueva. Antes del merge, prueba manual en Android e iPhone.
+
+## Bitácora
+
+Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más reciente arriba.
+
+### 2026-12-30: Fase 0
+
+- Análisis de la app y plan aprobados.
+- El usuario eligió: guardado mixto (IndexedDB + localStorage), TypeScript, interfaz en inglés con textos centralizados y despliegue con GitHub Actions en el mismo repo.
+- La cuenta de trabajo tiene escritura pero no admin: el cambio de Pages depende del dueño (`lockhartstudios`).
+- Los errores de la tabla salen de leer el código; falta reproducirlos en el navegador.
+- **Siguiente paso:** Fase 1, empezando por instalar Node 24.
