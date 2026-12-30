@@ -12,7 +12,7 @@ Las reglas de trabajo están en `CLAUDE.md`. Las referencias `L123` apuntan a `l
 
 **Conservar:** letra de foco (`show`, L292), ritmo con pausas por puntuación (`delay`, L305), reloj sin deriva (`tick`, L311), limpieza de notas y citas (`isNote`/`noCites`, L97-107), parser EPUB 2/3 (`epub`, L211), PDF con índice (`pdf`, L259), resaltados (`setHl`, L349), tiempo restante (`eta`, L130), tema oscuro y safe areas.
 
-**Errores encontrados** (✓ = reproducido en Chrome con la app original)
+**Errores encontrados** (✓ = reproducido en Chrome con la app original). Todos corregidos en la versión nueva, salvo el Wake Lock (Fase 6)
 
 | Prioridad | Problema | Dónde |
 |---|---|---|
@@ -75,12 +75,12 @@ Cada casilla es aproximadamente un commit.
 - [x] Exportar e importar respaldo (progreso, resaltados, ajustes)
 
 **Fase 5: interfaz con paridad funcional**
-- [ ] Navegación y vistas Home, Library, Search
-- [ ] Importar archivos, carpeta (si el navegador lo permite) y texto pegado
-- [ ] Lector: palabra, controles, capítulos, progreso, pantalla completa
-- [ ] Texto del libro por bloques y elección de palabra inicial
-- [ ] Resaltados y ajustes
-- [ ] Correcciones de la tabla de errores, con test para las de prioridad alta
+- [x] Navegación y vistas Home, Library, Search
+- [x] Importar archivos, carpeta (si el navegador lo permite) y texto pegado
+- [x] Lector: palabra, controles, capítulos, progreso, pantalla completa
+- [x] Texto del libro por bloques y elección de palabra inicial
+- [x] Resaltados y ajustes
+- [x] Correcciones de la tabla de errores, con test para las de prioridad alta
 
 **Fase 6: web app móvil**
 - [ ] Manifest, iconos (incluido maskable) y fuentes locales
@@ -109,6 +109,18 @@ En cada fase, según lo que ya exista: `npm run lint`, `npm test`, `npm run buil
 
 Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más reciente arriba.
 
+### 2026-12-30: Fase 5
+
+- **Texto del libro:** las palabras no son elementos separados. Cada párrafo se dibuja por tramos de igual aspecto y los toques o selecciones se traducen de caracteres a palabras (`src/core/blocks.ts`, `BookText.tsx`). Solo se redibuja el párrafo donde está la palabra actual.
+- La selección se pinta con la CSS Custom Highlight API, sin tocar el texto; donde no existe queda la selección normal del navegador.
+- **Rutas:** `#/`, `#/library`, `#/search`, `#/read/<id>`. Pausar mantiene la pantalla completa hasta tocar ✕, como en el original.
+- **Cambios respecto al original:** la búsqueda ignora tildes; al importar se explica por qué falló cada archivo; el respaldo está en los ajustes del lector.
+- Al restaurar un respaldo, un libro abierto pero sin avance no tapa el progreso guardado.
+- Cuidado con `useEffect(() => scrollTo(...))`: Chrome reciente devuelve una promesa y React la toma como función de limpieza. Usar llaves.
+- **Rendimiento:** con la CPU frenada 6 veces, a 900 palabras por minuto y con el texto visible, el lector mantiene el ritmo (hay test).
+- **Por probar en teléfonos reales (Fase 7):** selección con el dedo, porque los tests usan mouse, y el selector de carpetas.
+- **Siguiente paso:** Fase 6, web app móvil.
+
 ### 2026-12-30: Fase 4
 
 - **Dónde queda cada cosa:** IndexedDB `cadence` (almacenes `books` y `meta`); `localStorage` con `cadence:settings` y una clave por libro, `cadence:book:<id>`, para que guardar sea barato y dos pestañas no se pisen.
@@ -118,8 +130,7 @@ Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más
 - **Respaldo** (`src/storage/backup.ts`): JSON con ajustes, progreso y resaltados, sin los libros. El progreso de un libro ausente queda en espera hasta que se agregue. Al restaurar gana la posición más reciente y se suman los resaltados que no se crucen; los ajustes se reemplazan.
 - El título de un texto pegado son sus primeras palabras, para distinguirlos.
 - La migración duplica el espacio usado, porque no borra los originales. Decidir más adelante, con la versión nueva estable, si se ofrece liberarlo.
-- **Pendiente de conectar en la Fase 5:** llamar al iniciar a `migrateLegacy`, `protectStorage` y `watchOtherTabs`; mostrar los avisos de espacio y de guardado fallido (textos ya en `strings.ts`).
-- **Siguiente paso:** Fase 5, interfaz.
+- Conectado en la Fase 5: llamar al iniciar a `migrateLegacy`, `protectStorage` y `watchOtherTabs`; mostrar los avisos de espacio y de guardado fallido (textos ya en `strings.ts`).
 
 ### 2026-12-30: Fase 3
 
