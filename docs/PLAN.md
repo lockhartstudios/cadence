@@ -65,7 +65,7 @@ Cada casilla es aproximadamente un commit.
 
 **Fase 3: núcleo sin interfaz**
 - [x] Tokenizer y ritmo con tests
-- [ ] Parsers EPUB, PDF (con worker real) y TXT, con errores claros (DRM, vacío, dañado)
+- [x] Parsers EPUB, PDF (con worker real) y TXT, con errores claros (DRM, vacío, dañado)
 - [ ] Test de paridad: mismas palabras y capítulos que `legacy/`, porque progreso y resaltados se guardan por índice de palabra
 - [ ] Motor de lectura: play, pausa, saltos, cambio de velocidad
 

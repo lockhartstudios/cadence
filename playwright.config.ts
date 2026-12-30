@@ -10,9 +10,18 @@ export default defineConfig({
     // Uses the installed Google Chrome, so no browser download is needed.
     { name: 'android-chrome', use: { ...devices['Pixel 7'], channel: 'chrome' } },
   ],
-  webServer: {
-    command: 'npm run build && npm run preview -- --port 4173 --strictPort',
-    url,
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: 'npm run build && npm run preview -- --port 4173 --strictPort',
+      url,
+      reuseExistingServer: false,
+    },
+    {
+      // A compiled page that only exposes the parsers, to test them in a real browser.
+      command:
+        'vite build -c tests/e2e/harness/vite.config.ts && vite preview -c tests/e2e/harness/vite.config.ts',
+      url: 'http://localhost:4174',
+      reuseExistingServer: false,
+    },
+  ],
 })

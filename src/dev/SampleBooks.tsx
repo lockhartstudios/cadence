@@ -1,8 +1,11 @@
 import { useState } from 'react'
+import { ImportError } from '../parsers/errors'
+import { parseFile } from '../parsers'
+import { strings } from '../strings'
 import { samples } from './samples'
 
-/** Development only: loads a sample book as if the user had picked the file. */
-export function SampleBooks({ onFile }: { onFile?: (file: File) => void }) {
+/** Development only: reads a sample book as if the user had picked the file. */
+export function SampleBooks() {
   const [status, setStatus] = useState('')
 
   async function load(name: string) {
@@ -10,11 +13,11 @@ export function SampleBooks({ onFile }: { onFile?: (file: File) => void }) {
       // The dev server serves the project folder, so fixtures never reach the build.
       const response = await fetch(`${import.meta.env.BASE_URL}tests/fixtures/${name}`)
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      const file = new File([await response.blob()], name)
-      setStatus(`Loaded ${name} (${file.size} bytes)`)
-      onFile?.(file)
+      const book = await parseFile(new File([await response.blob()], name))
+      setStatus(`${book.title}: ${book.words.length} words, ${book.chapters.length} chapters`)
     } catch (error) {
-      setStatus(`Could not load ${name}: ${String(error)}`)
+      const reason = error instanceof ImportError ? strings.importErrors[error.code] : String(error)
+      setStatus(`${name}: ${reason}`)
     }
   }
 
