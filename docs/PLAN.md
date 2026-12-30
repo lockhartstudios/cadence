@@ -109,9 +109,11 @@ Cada casilla es aproximadamente un commit.
 - [x] Guía para agregar a inicio, respaldo por el menú Compartir y botón para compartir Cadence
 
 **Fase 7: publicación**
-- [ ] Workflow: tests en cada PR y despliegue al entrar a `main`
-- [ ] El dueño del repo cambia Pages a "GitHub Actions" (requiere admin), coordinado con el merge
-- [ ] Prueba en un iPhone real (lista en "Objetivo: iPhone"), README y merge
+- [x] Workflow: tests en cada subida y despliegue al entrar a `main`
+- [x] El dueño del repo cambia Pages a "GitHub Actions" (requiere admin)
+- [x] README
+- [ ] Prueba en un iPhone real (lista en "Objetivo: iPhone")
+- [ ] Merge a `main`, que publica la versión nueva
 
 **Después:** rediseño visual, botón de instalar en Android, imágenes dentro del EPUB, traducción al español.
 
@@ -129,6 +131,14 @@ En cada fase, según lo que ya exista: `npm run lint`, `npm test`, `npm run buil
 
 Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más reciente arriba.
 
+### 2026-12-30: Fase 7
+
+- `.github/workflows/ci.yml`: lint, unitarios y e2e en los dos motores con cada subida. **Lo que entra a `main` se publica solo** si todo pasa.
+- Pages ya figura en modo GitHub Actions (verificado con la API). Mientras no haya un despliegue nuevo, sigue publicada la versión original. Consecuencia: subir un `index.html` suelto a `main` ya no lo publica.
+- El usuario descartó crear un fork para una versión de prueba.
+- Para volver atrás tras publicar: revertir el merge en `main` no basta, porque la versión original no tiene workflow. Hay que publicar `legacy/index.html` o corregir hacia adelante. Los datos originales de los usuarios siguen intactos.
+- **Siguiente paso:** prueba en iPhone y merge.
+
 ### 2026-12-30: Fase 6
 
 - **Cambio de prioridad:** el usuario aclaró que Cadence es para iPhone, abierta desde la pantalla de inicio. Ver "Objetivo: iPhone".
@@ -141,7 +151,6 @@ Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más
 - Safari ignora la altura de los `<select>`, así que la flecha se dibuja en `index.css`. Tampoco da foco a los botones al hacer clic: los atajos se escuchan en `document`.
 - `vite-plugin-pwa` arrastra avisos moderados de `npm audit` (`glob`, `minimatch`). Solo se usan al compilar; las dependencias que llegan al usuario no tienen avisos.
 - En tests, no usar puertos bloqueados por los navegadores, como el 4190.
-- **Siguiente paso:** Fase 7, publicación. Coordinar con el dueño del repo y probar en un iPhone.
 
 ### 2026-12-30: Fase 5
 
