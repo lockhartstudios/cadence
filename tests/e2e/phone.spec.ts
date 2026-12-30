@@ -76,6 +76,18 @@ test('on a phone the backup goes to the share menu', async ({ page }) => {
     .toMatch(/^cadence-backup-.*\.json$/)
 })
 
+test('the book text opens above the navigation bar', async ({ page }) => {
+  await openBook(page)
+  await page.getByRole('button', { name: 'Choose starting word' }).click()
+  const place = async (name: 'region' | 'navigation') => (await page.getByRole(name).last().boundingBox())!
+  await expect
+    .poll(async () => {
+      const [text, nav] = [await place('region'), await place('navigation')]
+      return text.y + text.height <= nav.y
+    })
+    .toBe(true)
+})
+
 test('everything that can be tapped is at least 44 px high', async ({ page }) => {
   const small = () =>
     page.evaluate(() =>

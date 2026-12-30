@@ -135,6 +135,7 @@ Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más
 
 - `.github/workflows/ci.yml`: lint, unitarios y e2e en los dos motores con cada subida. **Lo que entra a `main` se publica solo** si todo pasa.
 - Pages ya figura en modo GitHub Actions (verificado con la API). Mientras no haya un despliegue nuevo, sigue publicada la versión original. Consecuencia: subir un `index.html` suelto a `main` ya no lo publica.
+- La primera corrida en GitHub destapó que el texto del libro se abría detrás de la barra inferior en iPhone; ahora la página baja hasta él.
 - El usuario descartó crear un fork para una versión de prueba.
 - Para volver atrás tras publicar: revertir el merge en `main` no basta, porque la versión original no tiene workflow. Hay que publicar `legacy/index.html` o corregir hacia adelante. Los datos originales de los usuarios siguen intactos.
 - **Siguiente paso:** prueba en iPhone y merge.

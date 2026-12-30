@@ -48,6 +48,11 @@ export function BookText({ engine, bookId, className, onPick }: Props) {
   const hold = useRef<ReturnType<typeof setTimeout>>(undefined)
   const [picked, setPicked] = useState<Picked | null>(null)
 
+  // It opens low on the page: without this, on a phone it would stay behind the navigation bar.
+  useEffect(() => {
+    box.current!.scrollIntoView({ block: 'nearest' })
+  }, [])
+
   // Keeps the current word in the middle part of the box.
   useLayoutEffect(() => {
     const view = box.current!
@@ -117,7 +122,7 @@ export function BookText({ engine, bookId, className, onPick }: Props) {
         role="region"
         aria-label={strings.reader.text}
         tabIndex={0}
-        className={`overflow-auto rounded-md bg-page p-4 font-book select-text ${className}`}
+        className={`scroll-mb-24 overflow-auto rounded-md bg-page p-4 font-book select-text ${className}`}
         onClick={onTap}
         onPointerDown={() => {
           clearTimeout(hold.current)
