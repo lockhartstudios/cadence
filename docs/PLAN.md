@@ -70,7 +70,7 @@ Cada casilla es aproximadamente un commit.
 - [x] Motor de lectura: play, pausa, saltos, cambio de velocidad
 
 **Fase 4: guardado**
-- [ ] IndexedDB y ajustes versionados, con aviso si falta espacio
+- [x] IndexedDB y ajustes versionados, con aviso si falta espacio
 - [ ] Migración desde la base `reader` y las claves antiguas: copia, se puede repetir y no borra los originales
 - [ ] Exportar e importar respaldo (progreso, resaltados, ajustes)
 
