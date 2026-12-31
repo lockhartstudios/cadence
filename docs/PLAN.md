@@ -151,6 +151,7 @@ Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más
 
 ### 2026-12-31: Fase 8
 
+- **Teclado del lector:** se escucha en `useLayoutEffect`, antes de pintar. Con `useEffect`, en equipos lentos (GitHub Actions con WebKit) se perdía una tecla pulsada apenas aparecía la palabra.
 - **Cuarta ronda, tras probar el usuario en un iPhone real:** encontró todo bien salvo la barra inferior, que subía en la biblioteca con pocos libros.
   - **Barra:** en la app instalada, iOS achica la ventana si la página es más corta que la pantalla. `body` mide siempre un poco más que la pantalla. No se puede reproducir en Playwright: hay que confirmarlo en el iPhone.
   - **Luz roja nocturna** (ajuste `nightLight`, en Aa y en Ajustes): una capa roja con `multiply` sobre toda la app, repetida en cada hoja porque el navegador las dibuja por encima. Como solo queda el brillo para distinguir, la palabra se atenúa y la letra de foco va al máximo; al resaltar se muestran los nombres de los colores. Elegir un tema la apaga.

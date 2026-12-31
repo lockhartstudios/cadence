@@ -115,6 +115,20 @@ test('space plays and pauses in the reader', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
 })
 
+test('fixed: space works from the moment the word appears', async ({ page }) => {
+  await add(page, 'epub2-ncx.epub')
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      if (!document.querySelector('[data-testid=focus]')) return
+      observer.disconnect()
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', key: ' ', bubbles: true }))
+    })
+    observer.observe(document.body, { childList: true, subtree: true })
+  })
+  await open(page, 'An Accidental Garden')
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible({ timeout: 2000 })
+})
+
 test('starts from a tapped word', async ({ page }) => {
   await add(page, 'epub3-rich.epub')
   await open(page, 'The Lighthouse Clock')

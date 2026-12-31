@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { paths } from '../../app/route'
 import { Icon } from '../../components/Icon'
 import { Notices } from '../../components/Notices'
@@ -58,7 +58,8 @@ export function Reader({ engine, bookId, title }: { engine: ReaderEngine; bookId
     return () => clearTimeout(timer)
   }, [taps])
 
-  useEffect(() => {
+  // Before the screen is painted: a key pressed as soon as the word appears must not be lost.
+  useLayoutEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const control = (event.target as Element).closest?.('input, textarea, select, button, a, dialog')
       if (event.code !== 'Space' || control) return
