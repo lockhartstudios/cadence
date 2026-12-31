@@ -1,4 +1,5 @@
 import type { ReaderEngine } from '../../core/engine'
+import type { CSSProperties } from 'react'
 import { focusIndex } from '../../core/timing'
 import { useUserData } from '../../storage/userData'
 import { strings } from '../../strings'
@@ -21,9 +22,9 @@ export function Stage({ engine, className, onTap }: Props) {
         type="button"
         aria-label={strings.reader.stage}
         onClick={onTap}
-        // Long words shrink just enough to fit in any screen.
-        style={{ fontSize: `min(${size}px, ${130 / word.length}cqi)` }}
-        className="grid size-full grid-cols-[2fr_auto_3fr] items-center overflow-hidden font-book whitespace-pre"
+        // Long words shrink just enough to fit in any screen. On a computer the size follows its height.
+        style={{ '--size': size, '--fit': `${130 / word.length}cqi` } as CSSProperties}
+        className="grid size-full grid-cols-[2fr_auto_3fr] text-[length:min(calc(var(--size)*1px),var(--fit))] wide:grid-cols-[9fr_auto_11fr] wide:text-[length:min(calc(var(--size)*0.38dvh),var(--fit))] items-center overflow-hidden font-book whitespace-pre"
       >
         <span className="text-right">{word.slice(0, focus)}</span>
         <span data-testid="focus" className="font-semibold text-focus">

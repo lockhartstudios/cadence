@@ -12,7 +12,7 @@ export function TimeLeft({ engine }: { engine: ReaderEngine }) {
   return <p className="text-sm text-soft">{text}</p>
 }
 
-/** Where the reader is in the chapter. Dragging it moves there. */
+/** Where the reader is in the chapter, in words only: a bar was visual noise. */
 export function ChapterProgress({ engine }: { engine: ReaderEngine }) {
   const index = useEngine(engine, (e) => e.getState().index)
   const chapter = useEngine(engine, (e) => e.getState().chapter)
@@ -21,21 +21,10 @@ export function ChapterProgress({ engine }: { engine: ReaderEngine }) {
   const end = engine.chapterEnd(chapter)
   const percent = index + 1 >= end ? 100 : Math.floor(((index - start) / Math.max(1, end - start)) * 100)
   return (
-    <>
-      <input
-        type="range"
-        aria-label={strings.reader.position}
-        className="h-11 w-full"
-        min={start}
-        max={Math.max(start, end - 1)}
-        value={index}
-        onChange={(event) => engine.seek(Number(event.target.value))}
-      />
-      <p className="-mt-1.5 flex justify-between text-[13px] text-soft">
-        <span>{strings.reader.chapterPercent(percent)}</span>
-        <span>{strings.reader.chapterLeft(left)}</span>
-      </p>
-    </>
+    <p className="flex justify-between gap-5 text-[13px] whitespace-nowrap text-soft">
+      <span>{strings.reader.chapterPercent(percent)}</span>
+      <span>{strings.reader.chapterLeft(left)}</span>
+    </p>
   )
 }
 

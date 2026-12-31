@@ -76,7 +76,6 @@ export const es: Strings = {
     notFound: 'No se pudo cargar ese libro. Agrega el archivo otra vez.',
     chapter: 'Capítulo',
     chapters: 'Capítulos',
-    position: 'Posición en el capítulo',
     play: 'Leer',
     pause: 'Pausar',
     stage: 'Visor de palabras',
@@ -86,6 +85,8 @@ export const es: Strings = {
     hideText: 'Ocultar texto',
     expandText: 'Página completa',
     shrinkText: 'Volver a una palabra',
+    nextPages: 'Páginas siguientes',
+    previousPages: 'Páginas anteriores',
     text: 'Texto del libro',
     bookPercent: (percent) => `${percent} % del libro`,
     timeLeft: (chapterLeft, chapter, bookLeft, book) =>

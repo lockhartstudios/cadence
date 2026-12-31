@@ -81,7 +81,6 @@ export const en = {
     notFound: 'Couldn’t load that book. Add the file again.',
     chapter: 'Chapter',
     chapters: 'Chapters',
-    position: 'Position in chapter',
     play: 'Play',
     pause: 'Pause',
     stage: 'Word area',
@@ -91,6 +90,8 @@ export const en = {
     hideText: 'Hide text',
     expandText: 'Full page',
     shrinkText: 'Back to one word',
+    nextPages: 'Next pages',
+    previousPages: 'Previous pages',
     text: 'Book text',
     bookPercent: (percent: number) => `${percent}% of the book`,
     timeLeft: (chapterLeft: string, chapter: string, bookLeft: string, book: string) =>

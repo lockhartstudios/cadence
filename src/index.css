@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* A computer, or a tablet on its side: the reader shows two pages. Same as WIDE in useWide.ts. */
+@custom-variant wide (@media (min-width: 900px) and (min-height: 560px));
+
 /* The app is always dark. The reader can choose other colours: they are set on its own box. */
 :root,
 [data-theme='night'] {
@@ -12,6 +15,8 @@
   --accent: #ffb340;
   --on-accent: #2b1a00;
   --focus: #ff5c52;
+  --go: #7ee2a0;
+  --on-go: #06270f;
   --glass: #242426f2;
   color-scheme: dark;
 }
@@ -69,6 +74,8 @@
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-focus: var(--focus);
+  --color-go: var(--go);
+  --color-on-go: var(--on-go);
   --font-reading: 'Literata Variable', Literata, Georgia, serif;
   /* The iPhone's own font: nothing to download, and it looks at home. */
   --font-app: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -176,6 +183,77 @@
 
   .appear {
     animation: appear 0.22s ease-out;
+  }
+  /* The leaf that turns around the spine of the book; see PagedText.tsx. */
+  .turn-next {
+    transform-origin: left;
+    animation: turn-next 0.75s both;
+  }
+  .turn-back {
+    transform-origin: right;
+    animation: turn-back 0.75s both;
+  }
+  .turn-shade {
+    animation: turn-shade 0.75s ease-in-out both;
+  }
+  /* The leaf is on edge exactly halfway: there one face replaces the other. Safari does not always
+     respect backface-visibility here. */
+  .turn-front {
+    animation: turn-front 0.75s step-end both;
+  }
+  .turn-behind {
+    transform: rotateY(180deg);
+    animation: turn-behind 0.75s step-end both;
+  }
+  @keyframes turn-front {
+    50%,
+    100% {
+      visibility: hidden;
+    }
+  }
+  @keyframes turn-behind {
+    0% {
+      visibility: hidden;
+    }
+    50%,
+    100% {
+      visibility: visible;
+    }
+  }
+  @keyframes turn-next {
+    0% {
+      transform: perspective(2600px) rotateY(0deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.7);
+    }
+    50% {
+      transform: perspective(2600px) rotateY(-90deg);
+      animation-timing-function: cubic-bezier(0.1, 0.3, 0.4, 1);
+    }
+    100% {
+      transform: perspective(2600px) rotateY(-180deg);
+    }
+  }
+  @keyframes turn-back {
+    0% {
+      transform: perspective(2600px) rotateY(0deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.7);
+    }
+    50% {
+      transform: perspective(2600px) rotateY(90deg);
+      animation-timing-function: cubic-bezier(0.1, 0.3, 0.4, 1);
+    }
+    100% {
+      transform: perspective(2600px) rotateY(180deg);
+    }
+  }
+  @keyframes turn-shade {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    50% {
+      opacity: 1;
+    }
   }
   .peek {
     animation: peek 2.2s ease-in-out both;

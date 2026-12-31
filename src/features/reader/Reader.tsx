@@ -12,11 +12,13 @@ import { AppearanceSheet } from '../settings/AppearanceSheet'
 import { SettingsSheet } from '../settings/SettingsSheet'
 import { BookText } from './BookText'
 import { ChapterSheet } from './ChapterSheet'
+import { PagedText } from './PagedText'
 import { BookPercent, ChapterProgress } from './Progress'
 import { Stage } from './Stage'
 import { useEngine } from './useEngine'
 import { useReadingTime } from './useReadingTime'
 import { useWakeLock } from './useWakeLock'
+import { useWide } from './useWide'
 
 /** How long the percentage of the book stays after a tap. */
 const PEEK = 2200
@@ -35,6 +37,7 @@ export function Reader({ engine, bookId, title }: { engine: ReaderEngine; bookId
   const [taps, setTaps] = useState(0)
   const { follow, wpm } = settings
   const textOpen = follow || fullPage
+  const Text = useWide() ? PagedText : BookText
 
   useEffect(() => engine.setPace(settings), [engine, settings])
   useWakeLock(playing)
@@ -84,7 +87,7 @@ export function Reader({ engine, bookId, title }: { engine: ReaderEngine; bookId
     >
       {/* The clock of the iPhone is always white, also over a light theme. */}
       <div aria-hidden className="absolute inset-x-0 top-0 h-[env(safe-area-inset-top,0px)] bg-black" />
-      <main className="mx-auto flex min-h-0 w-full max-w-170 flex-1 flex-col">
+      <main className="mx-auto flex min-h-0 w-full max-w-170 flex-1 flex-col wide:max-w-none wide:px-5">
         <header className={`-mx-2.5 flex shrink-0 items-center pt-1 ${quiet}`}>
           <BackButton parent={paths.library} />
           <button
@@ -115,7 +118,7 @@ export function Reader({ engine, bookId, title }: { engine: ReaderEngine; bookId
         )}
 
         {!fullPage && (
-          <div className={`relative min-h-24 ${textOpen ? 'h-[24dvh] shrink-0' : 'flex-1'}`}>
+          <div className={`relative min-h-24 ${textOpen ? 'h-[24dvh] shrink-0 wide:h-[44dvh]' : 'flex-1'}`}>
             <Stage
               engine={engine}
               className="size-full"
@@ -129,11 +132,11 @@ export function Reader({ engine, bookId, title }: { engine: ReaderEngine; bookId
         )}
         {textOpen && (
           <div className="relative min-h-0 flex-1">
-            <BookText
+            <Text
               engine={engine}
               bookId={bookId}
               onPick={(word) => engine.jump(word)}
-              className={`size-full ${fullPage ? 'px-1 text-[19px] leading-relaxed' : 'rounded-[20px] bg-page text-[17px]'}`}
+              className={`size-full ${fullPage ? 'px-1 text-[19px] leading-relaxed [--paper:var(--bg)]' : 'rounded-[20px] bg-page text-[17px] [--paper:var(--page)]'}`}
             />
             <button
               type="button"
@@ -149,11 +152,11 @@ export function Reader({ engine, bookId, title }: { engine: ReaderEngine; bookId
           </div>
         )}
 
-        <footer className={`shrink-0 pt-1 ${quiet}`}>
+        <footer className={`shrink-0 pt-2.5 wide:flex wide:flex-row-reverse wide:items-center wide:gap-7 ${quiet}`}>
           <ChapterProgress engine={engine} />
           {/* A phone on its side has no room for the speed. */}
           <label
-            className={`flex items-center [@media(max-height:460px)]:hidden ${textOpen ? 'mt-1 gap-4' : 'mt-3 flex-col'}`}
+            className={`flex items-center [@media(max-height:460px)]:hidden wide:mt-0 wide:flex-1 wide:flex-row wide:gap-4 ${textOpen ? 'mt-1 gap-4' : 'mt-3 flex-col'}`}
           >
             <span className="shrink-0">
               <b className={textOpen ? 'text-[17px]' : 'text-[28px] tracking-tight'}>{wpm}</b>{' '}
@@ -168,7 +171,7 @@ export function Reader({ engine, bookId, title }: { engine: ReaderEngine; bookId
               onChange={(event) => updateSettings({ wpm: Number(event.target.value) })}
             />
           </label>
-          <div className="mt-2 flex items-center gap-3">
+          <div className="mt-2 flex items-center gap-3 wide:mt-0 wide:w-75">
             <button
               type="button"
               aria-pressed={textOpen}
