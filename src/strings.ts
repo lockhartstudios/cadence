@@ -19,12 +19,10 @@ export const strings = {
       'The app starts with an empty library. Save a backup in the reader’s settings to take your progress with you, and add your books again there.',
     dismiss: 'Not now',
   },
-  share: { button: 'Share Cadence', text: 'A speed reader that shows one word at a time.', copied: 'Link copied.' },
 
   library: {
     title: 'Your library',
     empty: 'Your bookcase is empty. Add DRM-free EPUB, PDF or TXT files.',
-    lockedHint: 'Books bought in Apple Books or Kindle are usually locked and won’t open.',
     nothingRead: 'Nothing read yet. Open Library to pick a book.',
     continueReading: 'Continue reading',
     recentlyRead: 'Recently read',

@@ -112,8 +112,8 @@ Cada casilla es aproximadamente un commit.
 - [x] Workflow: tests en cada subida y despliegue al entrar a `main`
 - [x] El dueño del repo cambia Pages a "GitHub Actions" (requiere admin)
 - [x] README
-- [ ] Prueba en un iPhone real (lista en "Objetivo: iPhone")
-- [ ] Merge a `main`, que publica la versión nueva
+- [x] Prueba en un iPhone real, hecha por el dueño del repo
+- [x] Merge a `main`, que publica la versión nueva
 
 **Después:** rediseño visual, botón de instalar en Android, imágenes dentro del EPUB, traducción al español.
 
@@ -138,7 +138,9 @@ Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más
 - La primera corrida en GitHub destapó que el texto del libro se abría detrás de la barra inferior en iPhone; ahora la página baja hasta él.
 - El usuario descartó crear un fork para una versión de prueba.
 - Para volver atrás tras publicar: revertir el merge en `main` no basta, porque la versión original no tiene workflow. Hay que publicar `legacy/index.html` o corregir hacia adelante. Los datos originales de los usuarios siguen intactos.
-- **Siguiente paso:** prueba en iPhone y merge.
+- **Prueba en iPhone:** la hizo el dueño del repo con un enlace temporal (`cloudflared` sobre la versión compilada) y encontró todo bien. No hay detalle punto por punto, así que la lista de "Objetivo: iPhone" queda como guía para próximas pruebas.
+- **Pedido del dueño:** se quitaron el botón "Share Cadence" y el aviso de inicio sobre libros de Apple Books o Kindle. No volver a agregarlos sin consultarle. El motivo sigue apareciendo solo si alguien intenta abrir un libro bloqueado.
+- **Siguiente paso:** rediseño visual.
 
 ### 2026-12-30: Fase 6
 

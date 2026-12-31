@@ -52,15 +52,6 @@ test('the screen stays on only while reading', async ({ page }) => {
   await expect.poll(log).toEqual(['on', 'off'])
 })
 
-test('shares the address of the app, not of the open book', async ({ page, baseURL }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'share', { value: async (data: unknown) => Object.assign(window, { shared: data }) })
-  })
-  await page.goto('./#/library')
-  await page.getByRole('button', { name: 'Share Cadence' }).click()
-  expect(await page.evaluate(() => (window as unknown as { shared: unknown }).shared)).toMatchObject({ url: baseURL })
-})
-
 test('on a phone the backup goes to the share menu', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'canShare', { value: () => true })

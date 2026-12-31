@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { errorText } from '../../app/errorText'
-import { saveFile } from '../../app/share'
+import { saveFile } from '../../app/saveFile'
 import { button, panel } from '../../components/styles'
 import { FONTS, GAP, WPM, type FontId } from '../../core/settings'
 import { backupFileName, exportBackup, importBackup } from '../../storage/backup'

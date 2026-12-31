@@ -1,11 +1,10 @@
 import { useState, type ReactNode } from 'react'
-import { shareApp } from '../../app/share'
 import { importFiles } from '../../app/importBooks'
 import { useLibrary } from '../../app/library'
 import { paths } from '../../app/route'
 import { Nav } from '../../components/Nav'
 import { Notices } from '../../components/Notices'
-import { button, primaryButton } from '../../components/styles'
+import { primaryButton } from '../../components/styles'
 import { SampleBooks } from '../../dev/SampleBooks'
 import type { BookMeta } from '../../storage/library'
 import { useUserData } from '../../storage/userData'
@@ -39,11 +38,6 @@ export function LibraryView({ view }: { view: 'home' | 'library' | 'search' }) {
             <Shelf books={books} />
           </Section>
         )}
-        {books && view !== 'search' && (
-          <button type="button" className={`${button} mt-4 block`} onClick={() => void shareApp()}>
-            {strings.share.button}
-          </button>
-        )}
         {import.meta.env.DEV && <SampleBooks onFile={(file) => importFiles([file])} />}
       </main>
       <Nav view={view} />
@@ -73,8 +67,7 @@ const Shelf = ({ books }: { books: BookMeta[] }) => (
 function EmptyLibrary() {
   return (
     <>
-      <p className="text-soft">{strings.library.empty}</p>
-      <p className="mb-4 text-soft">{strings.library.lockedHint}</p>
+      <p className="mb-4 text-soft">{strings.library.empty}</p>
       <div aria-hidden className={shelf}>
         {Array.from({ length: 6 }, (_, n) => (
           <div key={n} className="h-56 border-b-[0.6rem] border-[#8e848c]" />
