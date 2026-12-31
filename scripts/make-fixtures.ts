@@ -14,7 +14,7 @@ const DATE = new Date('2026-01-01T00:00:00Z')
 
 type Files = Record<string, string | Uint8Array>
 
-async function zip(files: Files): Promise<Uint8Array> {
+export async function zip(files: Files): Promise<Uint8Array> {
   const archive = new JSZip()
   const options = { date: DATE, createFolders: false }
   // The EPUB spec requires this entry first and uncompressed.
@@ -68,7 +68,7 @@ interface Chapter {
 }
 
 /** A small EPUB 3 with one file per chapter and a `nav` table of contents. */
-function epub3(title: string, author: string, lang: string, chapters: Chapter[]): Files {
+export function epub3(title: string, author: string, lang: string, chapters: Chapter[]): Files {
   const names = chapters.map((_, n) => `chapter-${n + 1}.xhtml`)
   const files: Files = {
     'META-INF/container.xml': container,

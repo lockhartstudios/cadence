@@ -119,7 +119,7 @@ Cada casilla es aproximadamente un commit.
 
 Referencia: https://claude.ai/artifact/QCDWy2zxMQW5y89hKwTHbS. Estilo Noche, acento ámbar `#FFB340`, interfaz en inglés y español.
 - [x] Rama y reglas
-- [ ] Clásicos de dominio público y script que los prepara
+- [x] Clásicos de dominio público y script que los prepara
 - [ ] Idiomas y ajustes nuevos
 - [ ] Portadas ilustradas y generadas
 - [ ] Base visual, barra flotante y barra lateral en computador
