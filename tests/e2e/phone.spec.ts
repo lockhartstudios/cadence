@@ -118,3 +118,19 @@ test('everything that can be tapped is at least 44 px high', async ({ page }) =>
   await page.getByRole('button', { name: 'More about The Lighthouse Clock' }).click()
   expect(await small()).toEqual([])
 })
+
+test('the bar at the bottom stays in place with one book or many', async ({ page }) => {
+  await openBook(page)
+  await page.getByRole('button', { name: 'Back' }).click()
+  const bar = page.getByRole('navigation')
+  const places: unknown[] = []
+  for (const name of ['Discover', 'Library', 'Home']) {
+    await bar.getByRole('link', { name }).click()
+    await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible()
+    places.push(await bar.boundingBox())
+    // A page shorter than the screen is what moved the bar on a real iPhone.
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeGreaterThanOrEqual(0)
+  }
+  expect(places[1]).toEqual(places[0])
+  expect(places[2]).toEqual(places[0])
+})

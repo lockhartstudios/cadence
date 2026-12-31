@@ -4,6 +4,7 @@ import { saveFile } from '../../app/saveFile'
 import { Segmented } from '../../components/Segmented'
 import { Sheet } from '../../components/Sheet'
 import { Slider } from '../../components/Slider'
+import { Switch } from '../../components/Switch'
 import { button } from '../../components/styles'
 import { GAP, GOAL, LANGUAGES, WPM, type Language } from '../../core/settings'
 import { backupFileName, exportBackup, importBackup } from '../../storage/backup'
@@ -15,7 +16,7 @@ const NAMES: Record<Exclude<Language, 'auto'>, string> = { en: 'English', es: 'E
 
 export function SettingsSheet({ onClose, onRestored }: { onClose: () => void; onRestored?: () => void }) {
   const text = strings.settings
-  const { wpm, gap, goal, language } = useUserData((data) => data.settings)
+  const { wpm, gap, goal, nightLight, language } = useUserData((data) => data.settings)
   return (
     <Sheet title={text.title} onClose={onClose}>
       <div className="divide-y divide-line">
@@ -40,6 +41,9 @@ export function SettingsSheet({ onClose, onRestored }: { onClose: () => void; on
           range={GOAL}
           onChange={(goal) => updateSettings({ goal })}
         />
+        <div className="py-1">
+          <Switch name={text.nightLight} on={nightLight} onChange={(nightLight) => updateSettings({ nightLight })} />
+        </div>
         <Row name={text.language}>
           <Segmented
             label={text.language}

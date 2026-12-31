@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { clearNotice, startLibrary } from './app/library'
 import './app/language'
 import { useRoute, watchDepth } from './app/route'
+import { NightLight } from './components/NightLight'
 import { FONTS } from './core/settings'
 import { BookView } from './features/book/BookView'
 import { DiscoverView } from './features/discover/DiscoverView'
@@ -15,6 +16,7 @@ import { useUserData } from './storage/userData'
 
 export function App() {
   const font = useUserData((data) => data.settings.font)
+  const nightLight = useUserData((data) => data.settings.nightLight)
   const language = useUserData((data) => data.settings.language)
 
   useEffect(startLibrary, [])
@@ -24,8 +26,15 @@ export function App() {
     document.documentElement.style.setProperty('--book-font', css)
   }, [font])
 
+  useEffect(() => void document.documentElement.toggleAttribute('data-night', nightLight), [nightLight])
+
   // Another language draws every text again.
-  return <Screen key={language} />
+  return (
+    <>
+      <Screen key={language} />
+      <NightLight className="fixed -inset-24 z-100" />
+    </>
+  )
 }
 
 function Screen() {

@@ -112,7 +112,7 @@ test('damaged saved values fall back to safe ones', async () => {
   localStorage.setItem('cadence:book:b', '{"position":-4,"highlights":[null,{"from":3,"to":1}]}')
   const { settings, books } = (await start()).useUserData.getState()
   expect(settings).toEqual({
-    wpm: 900, gap: 400, follow: false, font: 'literata', theme: 'night', wordSize: 32,
+    wpm: 900, gap: 400, follow: false, font: 'literata', theme: 'night', nightLight: false, wordSize: 32,
     goal: 20, goalWeek: 140, goalMonth: 600, goalYear: 12, meanings: {},
     language: 'auto', layout: 'grid', sort: 'recent',
   })

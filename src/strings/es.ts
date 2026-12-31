@@ -133,6 +133,20 @@ export const es: Strings = {
     },
   },
 
+  edit: {
+    title: 'Editar libro',
+    cover: 'Modificar portada',
+    name: 'Título',
+    author: 'Autor',
+    photo: 'Usar una imagen tuya',
+    badImage: 'No se pudo abrir esa imagen. Prueba con otra.',
+    covers: 'Elige una portada',
+    original: 'Portada original',
+    yourPhoto: 'Tu imagen',
+    design: (n) => `Portada ${n}`,
+    save: 'Guardar',
+  },
+
   goal: {
     title: 'Hoy',
     of: (minutes) => `de ${minutes} min`,
@@ -168,6 +182,7 @@ export const es: Strings = {
     appearance: 'Temas y texto',
     theme: 'Tema',
     themes: { white: 'Blanco', paper: 'Papel', gray: 'Gris', night: 'Noche' },
+    nightLight: 'Luz roja nocturna',
     font: 'Fuente',
     wordSize: 'Tamaño de la palabra',
     speed: 'Velocidad',

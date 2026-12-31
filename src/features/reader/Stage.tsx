@@ -29,7 +29,7 @@ export function Stage({ engine, className, onTap }: Props) {
         onClick={onTap}
         // Long words shrink just enough to fit in any screen. On a computer the size follows its height.
         style={{ '--size': size, '--fit': `${130 / word.length}cqi` } as CSSProperties}
-        className="grid size-full grid-cols-[2fr_auto_3fr] grid-rows-[100%] text-[length:min(calc(var(--size)*1px),var(--fit))] relative wide:grid-cols-[9fr_auto_11fr] wide:text-[length:min(calc(var(--size)*0.38dvh),var(--fit))] items-center overflow-hidden font-book whitespace-pre"
+        className="grid size-full grid-cols-[2fr_auto_3fr] grid-rows-[100%] text-[length:min(calc(var(--size)*1px),var(--fit))] relative wide:grid-cols-[9fr_auto_11fr] wide:text-[length:min(calc(var(--size)*0.38dvh),var(--fit))] items-center overflow-hidden text-(--word,var(--ink)) font-book whitespace-pre"
       >
         {/* Show where to rest the eyes: the marks hang from the cell of the focus letter, which never moves. */}
         <span aria-hidden data-testid="guides" className={`${BAND} inset-x-0 border-y-2 border-ink/45`} />

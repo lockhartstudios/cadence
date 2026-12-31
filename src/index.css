@@ -21,6 +21,23 @@
   color-scheme: dark;
 }
 
+/* The red light covers everything (see NightLight.tsx) and only leaves brightness to tell things
+   apart: the word goes dim, so its focus letter stands out. */
+[data-night],
+[data-night] [data-theme='night'] {
+  --focus: #fff;
+  --word: #999;
+  --go: #fff;
+  --on-go: #000;
+  --accent: #fff;
+  --on-accent: #000;
+  --soft: #b4b4b4;
+}
+
+[data-night] img {
+  filter: brightness(0.65);
+}
+
 [data-theme='gray'] {
   --bg: #2c2c2e;
   --page: #3a3a3c;
@@ -120,7 +137,10 @@
     @apply bg-bg; /* seen when iPhone bounces past the end of the page */
   }
 
+  /* An iPhone app with a page shorter than the screen gets a shorter window, and the bar at the
+     bottom goes up with it. Every page is a little taller than the screen, so that never happens. */
   body {
+    min-height: calc(100vh + env(safe-area-inset-top, 0px));
     @apply bg-bg text-ink font-app;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
@@ -294,7 +314,15 @@
   background: #2f7cf6;
   color: #fff;
 }
+[data-night] ::highlight(picked) {
+  background: #fff;
+  color: #000;
+}
 [data-block] ::selection {
   background: #2f7cf6;
   color: #fff;
+}
+[data-night] [data-block] ::selection {
+  background: #fff;
+  color: #000;
 }

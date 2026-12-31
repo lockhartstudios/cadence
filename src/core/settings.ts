@@ -88,6 +88,8 @@ export interface Settings {
   font: FontId
   /** Colours of the reader; the rest of the app is always dark. */
   theme: ThemeId
+  /** Red light over everything, for reading at night. */
+  nightLight: boolean
   /** Size of the word being read, in pixels. */
   wordSize: number
   /** Minutes to read each day, week and month, and books to finish in a year. */
@@ -117,6 +119,7 @@ export const DEFAULT_SETTINGS: Settings = {
   follow: false,
   font: 'literata',
   theme: 'night',
+  nightLight: false,
   wordSize: 32,
   goal: 20,
   goalWeek: 140,
@@ -155,6 +158,7 @@ export function cleanSettings(value: unknown): Settings {
     gap: inRange(raw.gap, GAP, DEFAULT_SETTINGS.gap),
     follow: typeof raw.follow === 'boolean' ? raw.follow : DEFAULT_SETTINGS.follow,
     font: FONTS.find((font) => font.id === raw.font)?.id ?? DEFAULT_SETTINGS.font,
+    nightLight: raw.nightLight === true,
     theme: oneOf(THEMES, raw.theme, DEFAULT_SETTINGS.theme),
     wordSize: inRange(raw.wordSize, WORD_SIZE, DEFAULT_SETTINGS.wordSize),
     goal,

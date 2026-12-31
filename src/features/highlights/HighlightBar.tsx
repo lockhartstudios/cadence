@@ -18,7 +18,9 @@ const NAMED_HEIGHT = 190
 /** Colours to choose from, next to the selected text. */
 export function HighlightBar({ top, bottom, onChoose }: Props) {
   const meanings = useUserData((data) => data.settings.meanings)
-  const named = HIGHLIGHT_COLORS.some((color) => meanings[color]?.trim())
+  // Under the red light every colour looks alike, so their names are needed.
+  const nightLight = useUserData((data) => data.settings.nightLight)
+  const named = nightLight || HIGHLIGHT_COLORS.some((color) => meanings[color]?.trim())
   const height = named ? NAMED_HEIGHT : HEIGHT
   const y = Math.max(8, bottom + height < innerHeight ? bottom + 16 : top - height)
   // The area that answers to a finger is larger than the dot.

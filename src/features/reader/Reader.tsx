@@ -82,7 +82,7 @@ export function Reader({ engine, bookId, title }: { engine: ReaderEngine; bookId
   const quiet = `transition-opacity duration-500 ${playing ? 'opacity-35' : ''}`
   return (
     <div
-      data-theme={settings.theme}
+      data-theme={settings.nightLight ? 'night' : settings.theme}
       className="fixed inset-0 z-10 flex flex-col bg-bg px-(--gutter) pt-[env(safe-area-inset-top,0px)] pb-[max(env(safe-area-inset-bottom,0px),0.9rem)] text-ink"
     >
       {/* The clock of the iPhone is always white, also over a light theme. */}

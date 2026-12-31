@@ -139,6 +139,20 @@ export const en = {
     } satisfies Record<Genre, string>,
   },
 
+  edit: {
+    title: 'Edit book',
+    cover: 'Edit cover',
+    name: 'Title',
+    author: 'Author',
+    photo: 'Use your own image',
+    badImage: 'That image couldn’t be opened. Try another one.',
+    covers: 'Choose a cover',
+    original: 'Original cover',
+    yourPhoto: 'Your image',
+    design: (n: number) => `Cover ${n}`,
+    save: 'Save',
+  },
+
   goal: {
     title: 'Today',
     of: (minutes: number) => `of ${minutes} min`,
@@ -173,6 +187,7 @@ export const en = {
     appearance: 'Themes & text',
     theme: 'Theme',
     themes: { white: 'White', paper: 'Paper', gray: 'Gray', night: 'Night' } satisfies Record<ThemeId, string>,
+    nightLight: 'Red night light',
     font: 'Font',
     wordSize: 'Word size',
     speed: 'Speed',

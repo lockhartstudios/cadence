@@ -1,6 +1,7 @@
 import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react'
 import { strings } from '../strings'
 import { Icon } from './Icon'
+import { NightLight } from './NightLight'
 import { iconButton } from './styles'
 
 const CLOSE_AFTER = 90
@@ -72,6 +73,7 @@ export function Sheet({ title, onClose, children, clear }: Props) {
           {children}
         </div>
       </div>
+      <NightLight className="absolute inset-0 z-10" />
     </dialog>
   )
 }
