@@ -4,6 +4,7 @@ import { refreshLibrary, setNotice } from '../../app/library'
 import { paths } from '../../app/route'
 import { Menu, menuItem } from '../../components/Menu'
 import { NEW_BOOK_STATE } from '../../core/bookState'
+import { EditSheet } from '../covers/EditSheet'
 import { removeBook, type BookMeta } from '../../storage/library'
 import { setFinished, useUserData } from '../../storage/userData'
 import { strings } from '../../strings'
@@ -21,11 +22,16 @@ interface Props {
 export function BookMenu({ book, anchor, onClose, onRemoved }: Props) {
   const text = strings.library
   const state = useUserData((data) => data.books[book.id]) ?? NEW_BOOK_STATE
+  const [editing, setEditing] = useState(false)
+  if (editing) return <EditSheet book={book} onClose={onClose} />
   return (
     <Menu anchor={anchor} label={text.menu(book.title)} onClose={onClose}>
       <a href={paths.book(book.id)} className={menuItem} onClick={onClose}>
         {text.details}
       </a>
+      <button type="button" className={menuItem} onClick={() => setEditing(true)}>
+        {strings.edit.title}
+      </button>
       {!!state.highlights.length && (
         <a href={paths.highlights(book.id)} className={menuItem} onClick={onClose}>
           {text.highlights}

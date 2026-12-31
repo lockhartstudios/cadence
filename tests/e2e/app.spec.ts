@@ -463,3 +463,84 @@ test('the week on the home page opens the goals', async ({ page }) => {
   await page.keyboard.press('Escape')
   await expect(goal('This week')).toContainText('Goal reached')
 })
+
+test('the title, author and cover of a PDF can be changed, and undone', async ({ page }) => {
+  await add(page, 'outline.pdf')
+  await page.locator('a[href^="#/book/"]').first().click()
+  const cover = () => page.getByRole('main').locator('img').first().getAttribute('src')
+  const original = await cover()
+  const sheet = page.getByRole('dialog', { name: 'Edit book' })
+  const save = async () => {
+    await sheet.getByRole('button', { name: 'Save' }).click()
+    await expect(sheet).toBeHidden()
+  }
+  await page.getByRole('button', { name: 'Edit cover' }).click()
+  await sheet.getByLabel('Title').fill('Field notes')
+  await sheet.getByLabel('Author').fill('Ana Soto')
+  await sheet.getByRole('button', { name: 'Cover 7', exact: true }).click()
+  await page.screenshot({ path: 'test-results/edit.png' })
+  await save()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Field notes' })).toBeVisible()
+  expect(decodeURIComponent((await cover())!)).toContain('Ana Soto')
+
+  // Their own image, from the menu of the library.
+  await page.getByRole('link', { name: 'Library' }).click()
+  await page.getByRole('button', { name: 'More about Field notes' }).click()
+  await page.getByRole('button', { name: 'Edit book' }).click()
+  await sheet.getByLabel('Use your own image').setInputFiles(fixture('plain.txt'))
+  await expect(sheet.getByRole('alert')).toHaveText(/couldn’t be opened/)
+  await sheet.getByLabel('Use your own image').setInputFiles(join(import.meta.dirname, '../../public/icon-192.png'))
+  await expect(sheet.getByRole('button', { name: 'Your image' })).toHaveAttribute('aria-pressed', 'true')
+  await save()
+  await expect.poll(cover).toMatch(/^data:image\/jpeg/)
+  await page.getByRole('button', { name: 'More about Field notes' }).click()
+  await page.getByRole('button', { name: 'Edit book' }).click()
+  await sheet.getByRole('button', { name: 'Original cover' }).click()
+  await sheet.getByLabel('Title').fill('  ') // an empty title keeps the old one
+  await save()
+  await expect(page.getByRole('link', { name: /Field notes/ })).toBeVisible()
+  if (original!.startsWith('data:image/jpeg')) expect(await cover()).toBe(original)
+})
+
+test('the red night light covers everything, and the focus letter still stands out', async ({ page }) => {
+  await add(page, 'epub3-rich.epub')
+  await open(page, 'The Lighthouse Clock')
+  await goToChapter(page, '2. The Storm')
+  await page.getByRole('button', { name: 'Themes & text' }).click()
+  await page.getByRole('button', { name: 'Paper' }).click()
+  await page.getByRole('switch', { name: 'Red night light' }).click()
+  await expect(page.getByTestId('night-light')).toHaveCount(2) // the page and the open panel
+  await page.keyboard.press('Escape')
+  await page.reload()
+  await expect(page.getByTestId('night-light')).toHaveCount(1)
+  const pixels = async () => {
+    const png = (await stage(page).screenshot()).toString('base64')
+    return page.evaluate(async (png) => {
+      const image = new Image()
+      image.src = `data:image/png;base64,${png}`
+      await image.decode()
+      const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height })
+      const context = canvas.getContext('2d')!
+      context.drawImage(image, 0, 0)
+      const { data } = context.getImageData(0, 0, image.width, image.height)
+      let [red, other] = [0, 0]
+      for (let n = 0; n < data.length; n += 4) {
+        red = Math.max(red, data[n]!)
+        other = Math.max(other, data[n + 1]!, data[n + 2]!)
+      }
+      return { red, other }
+    }, png)
+  }
+  const seen = await pixels()
+  expect(seen.red).toBeGreaterThan(220)
+  expect(seen.other).toBeLessThan(80) // hardly any green or blue light
+  const color = (id: string) => page.getByTestId(id).evaluate((e) => getComputedStyle(e).color)
+  expect(await color('focus')).toBe('rgb(255, 255, 255)')
+  expect(await stage(page).evaluate((e) => getComputedStyle(e).color)).toBe('rgb(153, 153, 153)')
+
+  // Choosing a theme is a way out of it.
+  await page.getByRole('button', { name: 'Themes & text' }).click()
+  await page.getByRole('button', { name: 'Paper' }).click()
+  await expect(page.getByTestId('night-light')).toHaveCount(0)
+})

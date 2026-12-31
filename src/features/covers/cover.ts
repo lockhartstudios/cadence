@@ -1,22 +1,27 @@
 import { useEffect, useState } from 'react'
 import { catalogBook, type CatalogBook } from '../../catalog/books'
 import type { BookMeta } from '../../storage/library'
-import { CLASSICS, coverSvg, generatedArt, type Art } from './art'
+import { CLASSICS, coverSvg, designArt, generatedArt, type Art } from './art'
 
 /** A book in the library, or a classic that is not there yet. */
-export type AnyBook = Pick<BookMeta, 'title' | 'author'> & Partial<Pick<BookMeta, 'cover' | 'catalogId'>>
+export type AnyBook = Pick<BookMeta, 'title' | 'author'> & Partial<Pick<BookMeta, 'cover' | 'catalogId' | 'design' | 'photo'>>
 
 export const asAnyBook = ({ id, title, author }: CatalogBook): AnyBook => ({ title, author, catalogId: id })
 
+/** Its image, if it has one: the reader's own, or the one that came with the book. */
+const imageOf = ({ cover, design, photo }: AnyBook) => (design === 'photo' ? photo : design ? '' : cover) || ''
+
 const artOf = (book: AnyBook): Art =>
+  (book.design && book.design !== 'photo' && designArt(book.design, book.title, book.author)) ||
   (catalogBook(book.catalogId) && CLASSICS[book.catalogId!]) || generatedArt(book.title, book.author)
 
 const drawn = new Map<string, string>()
 
 /** Address of the image: the book's own cover, the drawing of a classic, or one made from the title. */
 export function coverUrl(book: AnyBook): string {
-  if (book.cover) return book.cover
-  const key = `${book.catalogId ?? ''}\n${book.title}\n${book.author}`
+  const image = imageOf(book)
+  if (image) return image
+  const key = `${book.design ?? ''}\n${book.catalogId ?? ''}\n${book.title}\n${book.author}`
   let url = drawn.get(key)
   if (!url) {
     url = `data:image/svg+xml,${encodeURIComponent(coverSvg(artOf(book)))}`
@@ -64,7 +69,7 @@ async function toneOf(url: string): Promise<string> {
 
 /** Colour of the cover, dark enough to put white text over it. */
 export function useCoverTone(book: AnyBook): string {
-  const { cover } = book
+  const cover = imageOf(book)
   const [, setLoaded] = useState(0)
   useEffect(() => {
     if (!cover || tones.has(cover)) return

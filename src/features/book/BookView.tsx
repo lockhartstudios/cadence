@@ -13,6 +13,7 @@ import { WPM } from '../../core/settings'
 import { readAgain, updateSettings, useUserData } from '../../storage/userData'
 import { language, strings } from '../../strings'
 import { BookCover } from '../covers/BookCover'
+import { EditSheet } from '../covers/EditSheet'
 import { asAnyBook, useCoverTone, type AnyBook } from '../covers/cover'
 import { BookMenu } from '../library/BookMenu'
 import { inLibrary } from '../library/recent'
@@ -28,6 +29,7 @@ export function BookView({ id }: { id: string }) {
   const state = useUserData((data) => (meta ? data.books[meta.id] : undefined)) ?? NEW_BOOK_STATE
   const wpm = useUserData((data) => data.settings.wpm)
   const [anchor, setAnchor] = useState<DOMRect | null>(null)
+  const [editing, setEditing] = useState(false)
   const book = meta ?? (classic ? asAnyBook(classic) : NOTHING)
   const tone = useCoverTone(book)
   const text = strings.book
@@ -64,6 +66,15 @@ export function BookView({ id }: { id: string }) {
             )}
           </div>
           <BookCover book={book} className="mx-auto max-w-42 min-[900px]:mt-6 min-[900px]:max-w-[min(100%,24rem,48dvh)]" />
+          {meta && (
+            <button
+              type="button"
+              className="mx-auto mt-3 -mb-6 block min-h-11 rounded-full bg-black/30 px-4 text-[15px] font-semibold min-[900px]:mt-5"
+              onClick={() => setEditing(true)}
+            >
+              {strings.edit.cover}
+            </button>
+          )}
         </div>
         <div className="relative -mt-8 min-h-[50dvh] rounded-t-[28px] bg-bg px-(--gutter) pt-7 pb-[calc(env(safe-area-inset-bottom,0px)+7rem)] min-[900px]:mt-0 min-[900px]:rounded-none min-[900px]:pt-20 min-[900px]:pb-10">
           <div className="mx-auto max-w-140 min-[900px]:mx-0 min-[900px]:max-w-190">
@@ -107,6 +118,7 @@ export function BookView({ id }: { id: string }) {
         </div>
       </main>
       <Nav view="book" />
+      {meta && editing && <EditSheet book={meta} onClose={() => setEditing(false)} />}
       {meta && anchor && (
         <BookMenu
           book={meta}

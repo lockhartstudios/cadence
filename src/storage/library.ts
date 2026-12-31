@@ -9,7 +9,7 @@ import { parseText } from '../parsers/txt'
 import { deleteBook, getBook, getMeta, listMeta, putBook, type BookMeta } from './db'
 import { getBookState, removeBookState, updateBookState, useUserData } from './userData'
 
-export { getBook, listMeta as listBooks } from './db'
+export { getBook, listMeta as listBooks, updateMeta } from './db'
 
 export interface AddResult {
   meta: BookMeta

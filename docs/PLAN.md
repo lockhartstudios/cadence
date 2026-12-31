@@ -130,6 +130,7 @@ Referencia: https://claude.ai/artifact/QCDWy2zxMQW5y89hKwTHbS. Estilo Noche, ace
 - [x] Meta diaria
 - [x] Computador: ancho completo, palabra grande y libro abierto en dos páginas
 - [x] Flechas de capítulo, guías del visor, significado de los colores con filtro y vista de metas
+- [x] Barra inferior fija, luz roja nocturna y edición de título, autor y portada
 - [ ] Prueba en un iPhone real y merge a `main` (lo decide el usuario)
 
 **Después:** botón de instalar en Android, imágenes dentro del EPUB.
@@ -150,6 +151,10 @@ Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más
 
 ### 2026-12-31: Fase 8
 
+- **Cuarta ronda, tras probar el usuario en un iPhone real:** encontró todo bien salvo la barra inferior, que subía en la biblioteca con pocos libros.
+  - **Barra:** en la app instalada, iOS achica la ventana si la página es más corta que la pantalla. `body` mide siempre un poco más que la pantalla. No se puede reproducir en Playwright: hay que confirmarlo en el iPhone.
+  - **Luz roja nocturna** (ajuste `nightLight`, en Aa y en Ajustes): una capa roja con `multiply` sobre toda la app, repetida en cada hoja porque el navegador las dibuja por encima. Como solo queda el brillo para distinguir, la palabra se atenúa y la letra de foco va al máximo; al resaltar se muestran los nombres de los colores. Elegir un tema la apaga.
+  - **Editar libro** (`EditSheet.tsx`): título, autor y portada, entre las ilustraciones de los clásicos, patrones o una imagen propia. `cover` conserva la original; lo elegido va en `design` y `photo`. Los nombres de `DESIGNS` quedan guardados en los libros: no cambiarlos. No se incluye en el respaldo, que no lleva libros.
 - **Tercera ronda de cambios del usuario:** sin la barra costaba moverse por el libro.
   - **Capítulos:** flechas anterior y siguiente sobre la velocidad; al medio, "Chapter 2 of 17", que abre la lista con el tiempo de cada uno. Cambiar de capítulo no detiene la lectura. Con el teléfono acostado se ocultan por espacio; queda el título de arriba.
   - **Guías del visor**, como en la app original: líneas arriba y abajo, y marcas que apuntan a la letra de foco. Las marcas cuelgan de la celda de esa letra, porque Safari no ubica bien un elemento absoluto dentro de una columna de la cuadrícula. El alto depende del tamaño elegido, no de la palabra, para que no salten.

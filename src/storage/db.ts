@@ -9,6 +9,9 @@ export interface BookMeta extends BookDetails {
   author: string
   /** Small JPEG as a data URL, or empty. */
   cover: string
+  /** Cover chosen by the reader instead: one of DESIGNS, or 'photo' for their own `photo`. */
+  design?: string
+  photo?: string
   wordCount: number
   /** Name of the original file; empty for pasted text. */
   fileName: string
@@ -69,6 +72,17 @@ export async function getMeta(id: string): Promise<BookMeta | undefined> {
 
 export async function listMeta(): Promise<BookMeta[]> {
   return transaction(await connect(), ['meta'], 'readonly', (tx) => tx.objectStore('meta').getAll())
+}
+
+/** Changes what the library shows about a book; its text stays the same. */
+export async function updateMeta(id: string, change: Partial<Omit<BookMeta, 'id'>>): Promise<void> {
+  await transaction(await connect(), ['meta'], 'readwrite', (tx) => {
+    const store = tx.objectStore('meta')
+    const saved = store.get(id)
+    saved.onsuccess = () => {
+      if (saved.result) store.put({ ...(saved.result as BookMeta), ...change })
+    }
+  })
 }
 
 export async function deleteBook(id: string): Promise<void> {

@@ -11,6 +11,8 @@ export interface Art {
   ink: string
   foot: string
   drawing: string
+  /** For long titles over a drawing that leaves less room. */
+  small?: boolean
 }
 
 const circle = (x: number, y: number, r: number, fill: string, more = '') =>
@@ -173,11 +175,12 @@ const PATTERNS: ((a: string, b: string) => string)[] = [
   (a, b) => [0, 1, 2, 3].map((i) => path(`M${i * 50} 300V${150 + ((i * 53) % 90)}h40v200z`, i % 2 ? b : a)).join(''),
 ]
 
-const LINE = 12
+const NORMAL = 12
+const SMALL_LINE = 15
 const MAX_LINES = 4
 
 /** Cuts a title in short lines; what does not fit ends in "…". */
-export function titleLines(title: string): string[] {
+export function titleLines(title: string, LINE = NORMAL): string[] {
   const lines: string[] = []
   for (const word of title.trim().split(/\s+/)) {
     const last = lines.at(-1)
@@ -200,16 +203,42 @@ const shade = path('M0 264h200v36H0z', '#000', 'fill-opacity=".45"')
 export function generatedArt(title: string, author: string): Art {
   let hash = 7
   for (const letter of title) hash = (hash * 31 + letter.codePointAt(0)!) >>> 0
-  const [ground, a, b, ink] = PALETTES[hash % PALETTES.length]!
-  const pattern = PATTERNS[(hash >>> 4) % PATTERNS.length]!
-  return { lines: titleLines(title), author, ground, ink, foot: '#fff', drawing: pattern(a, b) + shade }
+  return pattern(title, author, hash >>> 4, hash)
+}
+
+function pattern(title: string, author: string, shape: number, palette: number): Art {
+  const [ground, a, b, ink] = PALETTES[palette % PALETTES.length]!
+  const drawing = PATTERNS[shape % PATTERNS.length]!(a, b) + shade
+  return { lines: titleLines(title), author, ground, ink, foot: '#fff', drawing }
+}
+
+const PATTERN_DESIGNS = 16
+
+/**
+ * Covers to choose from for any book: the drawings of the classics, then the patterns. The names are
+ * saved with the book, so they cannot change.
+ */
+export const DESIGNS: string[] = [
+  ...Object.keys(CLASSICS),
+  ...Array.from({ length: PATTERN_DESIGNS }, (_, n) => `pattern-${n}`),
+]
+
+export function designArt(design: string, title: string, author: string): Art {
+  const drawn = CLASSICS[design]
+  if (!drawn) {
+    const n = Number(design.replace('pattern-', ''))
+    return Number.isInteger(n) && n >= 0 ? pattern(title, author, n, n) : generatedArt(title, author)
+  }
+  const lines = titleLines(title)
+  const small = lines.length > 2
+  return { ...drawn, author, lines: small ? titleLines(title, SMALL_LINE) : lines, small }
 }
 
 const escape = (text: string) => text.replace(/[&<>"]/g, (letter) => `&#${letter.charCodeAt(0)};`)
 
-export function coverSvg({ lines, author, ground, ink, foot, drawing }: Art): string {
+export function coverSvg({ lines, author, ground, ink, foot, drawing, small }: Art): string {
   const title = lines
-    .map((text, n) => `<text x="17" y="${42 + n * 30}" font-size="27" font-weight="700">${escape(text)}</text>`)
+    .map((text, n) => `<text x="17" y="${small ? 36 + n * 22 : 42 + n * 30}" font-size="${small ? 19 : 27}" font-weight="700">${escape(text)}</text>`)
     .join('')
   const name = author.length > 26 ? `${author.slice(0, 25)}…` : author
   return (

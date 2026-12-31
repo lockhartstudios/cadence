@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { CATALOG } from '../src/catalog/books'
 import { cleanDays, dayKey, mergeDays, minutesOn, weekOf } from '../src/core/days'
-import { CLASSICS, coverSvg, generatedArt, titleLines } from '../src/features/covers/art'
+import { CLASSICS, coverSvg, designArt, DESIGNS, generatedArt, titleLines } from '../src/features/covers/art'
 import { forWhiteText } from '../src/features/covers/cover'
 import { language, setLanguage, strings } from '../src/strings'
 import { en } from '../src/strings/en'
@@ -65,4 +65,13 @@ test('reading days use the local date, weeks start on Monday and damaged data is
   expect(days).toEqual({ '2026-12-31': 119 })
   expect(minutesOn(days, late)).toBe(1)
   expect(mergeDays(days, { '2026-12-31': 60, '2026-12-01': 30 })).toEqual({ '2026-12-31': 119, '2026-12-01': 30 })
+})
+
+test('covers to choose from are all different, and carry the title of the book', () => {
+  const svgs = DESIGNS.map((name) => coverSvg(designArt(name, 'Notes & ideas', 'Me')))
+  expect(new Set(svgs).size).toBe(DESIGNS.length)
+  expect(svgs.every((svg) => svg.includes('Notes &#38;') && !svg.includes('Dracula'))).toBe(true)
+  // A long title gets smaller letters over a drawing.
+  expect(coverSvg(designArt('alice', 'One hundred years of something', ''))).toContain('font-size="19"')
+  expect(designArt('gone', 'Notes', '')).toEqual(generatedArt('Notes', ''))
 })
