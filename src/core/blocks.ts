@@ -10,6 +10,8 @@ export interface Block {
   text: string
   /** Where each word starts inside `text`. */
   offsets: number[]
+  /** The rest of a paragraph that started before. */
+  continued: boolean
 }
 
 /** Text files and PDFs can have huge paragraphs; cut them so each one is quick to redraw. */
@@ -25,7 +27,7 @@ export function chapterBlocks(book: BookText, from: number, to: number): Block[]
     const tag = book.brk[i]
     if (!block || tag || i - block.start >= MAX_WORDS) {
       const kind = /^h\d$/.test(tag ?? '') ? 'heading' : tag === 'li' || tag === 'br' ? 'line' : 'paragraph'
-      block = { start: i, end: i, kind, text: '', offsets: [] }
+      block = { start: i, end: i, kind, text: '', offsets: [], continued: !tag && i > 0 }
       blocks.push(block)
     }
     const word = book.words[i]!

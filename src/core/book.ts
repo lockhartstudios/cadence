@@ -20,7 +20,15 @@ export interface BookText {
   fmt: Record<number, number>
 }
 
-export interface ParsedBook extends BookText {
+/** What some files say about themselves. */
+export interface BookDetails {
+  language?: string
+  about?: string
+  genre?: string
+  year?: number
+}
+
+export interface ParsedBook extends BookText, BookDetails {
   title: string
   author: string
   /** Images that may be the cover, best guess first. */

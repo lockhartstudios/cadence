@@ -10,7 +10,7 @@ export function SampleBooks({ onFile }: { onFile: (file: File) => Promise<void> 
   }
 
   return (
-    <details className="mt-6 rounded-lg border border-dashed border-line p-3">
+    <details className="mt-8 rounded-[20px] border border-dashed border-line p-3">
       <summary>Load sample book (dev only)</summary>
       <div className="mt-3 grid gap-2">
         {samples.map(({ file, label }) => (

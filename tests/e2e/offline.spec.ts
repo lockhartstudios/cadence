@@ -33,15 +33,26 @@ test('without a connection it opens, adds any kind of book and reads', async ({ 
   await page.evaluate(async () => void (await navigator.serviceWorker.ready))
   await page.reload() // from now on the saved copy answers
   await page.waitForFunction(() => navigator.serviceWorker.controller)
+  // A classic added with a connection is read later without one.
+  await page.goto(`${server.resolvedUrls!.local[0]!}#/book/time`)
+  await page.getByRole('button', { name: 'Add to library' }).click()
+  await expect(page.getByRole('link', { name: 'Start reading' })).toBeVisible()
   await switchOff()
 
   await page.reload()
+  await page.getByRole('link', { name: 'Start reading' }).click()
+  await expect(page.getByRole('button', { name: 'Word area' })).toHaveText('I.')
+  await page.goto(`${page.url().split('#')[0]}#/book/drac`)
+  await page.getByRole('button', { name: 'Add to library' }).click()
+  await expect(page.getByRole('alert')).toContainText('Check your connection')
+  await page.getByRole('link', { name: 'Library' }).click()
   await page.getByRole('button', { name: 'Add books or text' }).click()
   await page
     .getByLabel('Add books', { exact: true })
     .setInputFiles(['epub3-rich.epub', 'outline.pdf'].map(fixture))
   await expect(page.getByRole('status').first()).toHaveText('Added 2 books.')
   await page.getByRole('link', { name: 'outline' }).click()
+  await page.getByRole('link', { name: 'Start reading' }).click()
   await expect(page.getByRole('button', { name: 'Word area' })).toHaveText('Tides')
   const fonts = ['Literata Variable', 'EB Garamond', 'Merriweather', 'Atkinson Hyperlegible']
   for (const font of fonts) {

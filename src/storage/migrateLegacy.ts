@@ -70,9 +70,10 @@ function legacySettings(): Partial<Settings> {
   const get = (key: string) => localStorage.getItem(key)
   if (get('wpm')) settings.wpm = Number(get('wpm'))
   if (get('gap')) settings.gap = Number(get('gap'))
-  if (get('follow') !== null) settings.follow = get('follow') !== ''
   const font = FONTS.find(({ legacy }) => legacy === get('font'))
   if (font) settings.font = font.id
+  // The original showed the text unless told otherwise; its readers keep seeing it.
+  if (get('follow') !== null || get('last') !== null) settings.follow = get('follow') !== ''
   return settings
 }
 

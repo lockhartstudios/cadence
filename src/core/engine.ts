@@ -118,6 +118,11 @@ export class ReaderEngine {
     }
   }
 
+  /** Milliseconds a whole chapter takes. */
+  chapterTime(chapter: number): number {
+    return this.timeline.between(this.book.chapters[chapter]!.start, this.chapterEnd(chapter), this.pace)
+  }
+
   /** First word after the chapter. */
   chapterEnd(chapter: number): number {
     return this.book.chapters[chapter + 1]?.start ?? this.book.words.length

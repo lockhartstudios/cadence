@@ -115,7 +115,25 @@ Cada casilla es aproximadamente un commit.
 - [x] Prueba en un iPhone real, hecha por el dueño del repo
 - [x] Merge a `main`, que publica la versión nueva
 
-**Después:** rediseño visual, botón de instalar en Android, imágenes dentro del EPUB, traducción al español.
+**Fase 8: rediseño visual** (rama `visual-redisign`)
+
+Referencia: https://claude.ai/artifact/QCDWy2zxMQW5y89hKwTHbS. Estilo Noche, acento ámbar `#FFB340`, interfaz en inglés y español.
+- [x] Rama y reglas
+- [x] Clásicos de dominio público y script que los prepara
+- [x] Idiomas y ajustes nuevos
+- [x] Portadas ilustradas y generadas
+- [x] Base visual, barra flotante y barra lateral en computador
+- [x] Inicio, biblioteca, búsqueda, catálogo y ficha del libro
+- [x] Lector silencioso, texto bajo la palabra, página completa y porcentaje al tocar
+- [x] Apariencia y ajustes en hojas
+- [x] Resaltados como tarjetas
+- [x] Meta diaria
+- [x] Computador: ancho completo, palabra grande y libro abierto en dos páginas
+- [x] Flechas de capítulo, guías del visor, significado de los colores con filtro y vista de metas
+- [x] Barra inferior fija, luz roja nocturna y edición de título, autor y portada
+- [x] Prueba en un iPhone real y merge a `main` (lo decide el usuario)
+
+**Después:** botón de instalar en Android, imágenes dentro del EPUB.
 
 ## Riesgos
 
@@ -130,6 +148,38 @@ En cada fase, según lo que ya exista: `npm run lint`, `npm test`, `npm run buil
 ## Bitácora
 
 Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más reciente arriba.
+
+### 2026-12-31: Fase 8
+
+- **Cierre:** el usuario probó la rama en un iPhone real, confirmó que la barra inferior ya no se mueve y pidió fusionar y publicar.
+- **Teclado del lector:** se escucha en `useLayoutEffect`, antes de pintar. Con `useEffect`, en equipos lentos (GitHub Actions con WebKit) se perdía una tecla pulsada apenas aparecía la palabra.
+- **Cuarta ronda, tras probar el usuario en un iPhone real:** encontró todo bien salvo la barra inferior, que subía en la biblioteca con pocos libros.
+  - **Barra:** en la app instalada, iOS achica la ventana si la página es más corta que la pantalla. `body` mide siempre un poco más que la pantalla. No se puede reproducir en Playwright: hay que confirmarlo en el iPhone.
+  - **Luz roja nocturna** (ajuste `nightLight`, en Aa y en Ajustes): una capa roja con `multiply` sobre toda la app, repetida en cada hoja porque el navegador las dibuja por encima. Como solo queda el brillo para distinguir, la palabra se atenúa y la letra de foco va al máximo; al resaltar se muestran los nombres de los colores. Elegir un tema la apaga.
+  - **Editar libro** (`EditSheet.tsx`): título, autor y portada, entre las ilustraciones de los clásicos, patrones o una imagen propia. `cover` conserva la original; lo elegido va en `design` y `photo`. Los nombres de `DESIGNS` quedan guardados en los libros: no cambiarlos. No se incluye en el respaldo, que no lleva libros.
+- **Tercera ronda de cambios del usuario:** sin la barra costaba moverse por el libro.
+  - **Capítulos:** flechas anterior y siguiente sobre la velocidad; al medio, "Chapter 2 of 17", que abre la lista con el tiempo de cada uno. Cambiar de capítulo no detiene la lectura. Con el teléfono acostado se ocultan por espacio; queda el título de arriba.
+  - **Guías del visor**, como en la app original: líneas arriba y abajo, y marcas que apuntan a la letra de foco. Las marcas cuelgan de la celda de esa letra, porque Safari no ubica bien un elemento absoluto dentro de una columna de la cuadrícula. El alto depende del tamaño elegido, no de la palabra, para que no salten.
+  - **Colores:** el ajuste `meanings` da un significado a cada color. Los colores mismos no cambian. Se ve al resaltar, en las tarjetas y en el filtro de Resaltados.
+  - **Metas** (`#/goals`, al tocar la tarjeta de Inicio): día, semana, mes y libros al año. El ritmo se compara con los días ya pasados, sin contar hoy. Mientras no se elijan, semana y mes salen de la meta diaria.
+  - **Libros terminados:** lista aparte en `cadence:finished`, para que eliminar o releer un libro no cambie el año. Cada libro cuenta una vez por año. Los terminados antes de existir la lista cuentan el último día que se abrieron. Va en el respaldo como campo opcional.
+- **Segunda ronda de cambios del usuario:** en computador, usar todo el ancho; palabra mucho más grande; texto en dos páginas que se dan vuelta al terminarlas; sin barra para recorrer el capítulo (quedan solo los textos de avance); botón de leer verde claro (`--go`) para distinguirlo de "Add to library". No volver a poner esa barra.
+- **Libro abierto** (`PagedText.tsx`, `src/core/spread.ts`): desde 900 × 560 px (variante `wide:` y `useWide.ts`, deben coincidir). Son dos columnas CSS; al dibujarlas se mide qué palabra ya no cabe y ahí empieza la vuelta siguiente. Flechas del teclado o de los bordes pasan páginas y **mueven la lectura** a la primera palabra. En pantallas menores el texto sigue bajando como antes.
+- **Dar vuelta la hoja:** la hoja lleva copias sin `data-block`, para que nada se seleccione en ellas. Las caras se cambian a la mitad con `visibility`, porque Safari mostraba el reverso en espejo con `backface-visibility`. La lectura no se detiene. Con "reducir movimiento" las páginas cambian sin animación.
+- El usuario votó las 12 ideas del artifact. Cambios pedidos: biblioteca con botón ••• visible, título, autor, avance y dos portadas por fila, sin colecciones; barra flotante **sin** mini reproductor; lector con un botón que muestra el texto bajo la palabra para subrayar mientras se lee; al tocar el visor aparece un momento el porcentaje del libro.
+- **Clásicos dentro del sitio** (`public/catalog/`): Gutenberg no deja que otra web descargue sus libros (sin CORS) y Standard Ebooks pide verificación humana.
+- *Metamorphosis* se cambió por *Jekyll & Hyde* porque su traducción al inglés tiene derechos, y *Martín Rivas* por *Marianela* porque no hay copia libre en Gutenberg.
+
+- **Ficha antes de leer:** tocar un libro en la biblioteca abre su ficha; el botón "Continue" del inicio va directo al lector.
+- **Texto bajo la palabra:** es el ajuste `follow`. Ahora parte apagado para lectores nuevos. Quien ya tenía ajustes guardados, o viene de la app original, conserva lo que tenía.
+- **Atrás:** `watchDepth` anota la profundidad en `history.state` para que el botón nunca saque de la app.
+- **Textos:** leer `strings` siempre al dibujar, nunca copiarlo en una constante de módulo, porque cambia con el idioma.
+- **Portadas:** `src/features/covers/art.ts`. Las generadas dependen solo del título y no se guardan. Cambiar paletas o patrones cambia las portadas de todos.
+- **Vidrio:** se imita con desenfoque. No animarlo.
+- **Barra de estado** `black-translucent`: el reloj es blanco siempre, por eso el lector deja negra esa franja también en los temas claros.
+- **Respaldo:** `days` es opcional y la versión sigue en 1. Uno antiguo no pisa los ajustes nuevos.
+- **Clásicos:** `npm run catalog` los vuelve a generar. No están en la precarga del service worker (3,5 MB). Si cambia un EPUB hay que actualizar `words` en `src/catalog/books.ts`; el test avisa. Cambiar un archivo ya publicado cambia su id.
+- **Por probar en iPhone real:** vidrio, selección con el dedo bajo la palabra, arrastrar las hojas para cerrarlas, mantener presionada una portada y compartir la tarjeta.
 
 ### 2026-12-30: Fase 7
 

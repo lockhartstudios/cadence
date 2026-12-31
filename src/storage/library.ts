@@ -9,7 +9,7 @@ import { parseText } from '../parsers/txt'
 import { deleteBook, getBook, getMeta, listMeta, putBook, type BookMeta } from './db'
 import { getBookState, removeBookState, updateBookState, useUserData } from './userData'
 
-export { getBook, listMeta as listBooks } from './db'
+export { getBook, listMeta as listBooks, updateMeta } from './db'
 
 export interface AddResult {
   meta: BookMeta
@@ -26,11 +26,11 @@ async function sha256(data: BufferSource): Promise<string> {
 
 export const hashText = (words: string[]) => sha256(new TextEncoder().encode(words.join('')))
 
-export async function addFile(file: File, onProgress?: Progress): Promise<AddResult> {
+export async function addFile(file: File, onProgress?: Progress, catalogId?: string): Promise<AddResult> {
   const id = await sha256(await file.arrayBuffer())
   const known = await getMeta(id)
   if (known) return { meta: known, added: false }
-  return add(id, await parseFile(file, onProgress), file.name)
+  return add(id, await parseFile(file, onProgress), file.name, catalogId)
 }
 
 export async function addText(text: string): Promise<AddResult> {
@@ -42,7 +42,7 @@ export async function addText(text: string): Promise<AddResult> {
   return add(id, { ...book, title }, '')
 }
 
-async function add(id: string, book: ParsedBook, fileName: string): Promise<AddResult> {
+async function add(id: string, book: ParsedBook, fileName: string, catalogId?: string): Promise<AddResult> {
   const textHash = await hashText(book.words)
   const library = await listMeta()
 
@@ -60,6 +60,11 @@ async function add(id: string, book: ParsedBook, fileName: string): Promise<AddR
     addedAt: Date.now(),
     textHash,
     legacy: false,
+    ...(book.language && { language: book.language }),
+    ...(book.about && { about: book.about }),
+    ...(book.genre && { genre: book.genre }),
+    ...(book.year && { year: book.year }),
+    ...(catalogId && { catalogId }),
   }
   await putBook(meta, book)
 
