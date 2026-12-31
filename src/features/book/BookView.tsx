@@ -7,7 +7,7 @@ import { Icon } from '../../components/Icon'
 import { Nav } from '../../components/Nav'
 import { Notices } from '../../components/Notices'
 import { BackButton, Page } from '../../components/Page'
-import { iconButton, primaryButton } from '../../components/styles'
+import { iconButton, primaryButton, readButton } from '../../components/styles'
 import { NEW_BOOK_STATE } from '../../core/bookState'
 import { WPM } from '../../core/settings'
 import { updateBookState, updateSettings, useUserData } from '../../storage/userData'
@@ -48,8 +48,8 @@ export function BookView({ id }: { id: string }) {
 
   return (
     <>
-      <main className="appear min-[900px]:ml-55">
-        <div style={{ background: tone }} className="px-(--gutter) pt-[calc(env(safe-area-inset-top,0px)+0.5rem)] pb-16 text-white">
+      <main className="appear min-[900px]:ml-55 min-[900px]:grid min-[900px]:min-h-dvh min-[900px]:grid-cols-[2fr_3fr] min-[900px]:[--gutter:2.5rem]">
+        <div style={{ background: tone }} className="px-(--gutter) pt-[calc(env(safe-area-inset-top,0px)+0.5rem)] pb-16 text-white min-[900px]:pt-8">
           <div className="flex justify-between">
             <BackButton parent={paths.library} className="-ml-3" />
             {meta && (
@@ -63,12 +63,12 @@ export function BookView({ id }: { id: string }) {
               </button>
             )}
           </div>
-          <BookCover book={book} className="mx-auto max-w-42" />
+          <BookCover book={book} className="mx-auto max-w-42 min-[900px]:mt-6 min-[900px]:max-w-[min(100%,24rem,48dvh)]" />
         </div>
-        <div className="relative -mt-8 min-h-[50dvh] rounded-t-[28px] bg-bg px-(--gutter) pt-7 pb-[calc(env(safe-area-inset-bottom,0px)+7rem)]">
-          <div className="mx-auto max-w-140">
+        <div className="relative -mt-8 min-h-[50dvh] rounded-t-[28px] bg-bg px-(--gutter) pt-7 pb-[calc(env(safe-area-inset-bottom,0px)+7rem)] min-[900px]:mt-0 min-[900px]:rounded-none min-[900px]:pt-20 min-[900px]:pb-10">
+          <div className="mx-auto max-w-140 min-[900px]:mx-0 min-[900px]:max-w-190">
             <Notices />
-            <h1 className="text-[28px] leading-tight font-bold tracking-tight wrap-anywhere">{book.title}</h1>
+            <h1 className="text-[28px] leading-tight min-[900px]:text-5xl font-bold tracking-tight wrap-anywhere">{book.title}</h1>
             <p className="mt-1 mb-5 text-[15px] text-soft">{facts}</p>
             <div className="rounded-[20px] bg-page px-4 pt-5 pb-2 text-center">
               <p className="text-[32px] leading-none font-bold tracking-tight">
@@ -88,7 +88,7 @@ export function BookView({ id }: { id: string }) {
               {meta ? (
                 <a
                   href={paths.read(meta.id)}
-                  className={`${primaryButton} flex items-center justify-center`}
+                  className={`${readButton} flex items-center justify-center`}
                   onClick={() => state.finished && updateBookState(meta.id, { finished: false, position: 0 })}
                 >
                   {state.finished ? text.again : started ? strings.library.resume : text.start}

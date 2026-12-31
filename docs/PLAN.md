@@ -128,6 +128,7 @@ Referencia: https://claude.ai/artifact/QCDWy2zxMQW5y89hKwTHbS. Estilo Noche, ace
 - [x] Apariencia y ajustes en hojas
 - [x] Resaltados como tarjetas
 - [x] Meta diaria
+- [x] Computador: ancho completo, palabra grande y libro abierto en dos páginas
 - [ ] Prueba en un iPhone real y merge a `main` (lo decide el usuario)
 
 **Después:** botón de instalar en Android, imágenes dentro del EPUB.
@@ -148,6 +149,9 @@ Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más
 
 ### 2026-12-31: Fase 8
 
+- **Segunda ronda de cambios del usuario:** en computador, usar todo el ancho; palabra mucho más grande; texto en dos páginas que se dan vuelta al terminarlas; sin barra para recorrer el capítulo (quedan solo los textos de avance); botón de leer verde claro (`--go`) para distinguirlo de "Add to library". No volver a poner esa barra.
+- **Libro abierto** (`PagedText.tsx`, `src/core/spread.ts`): desde 900 × 560 px (variante `wide:` y `useWide.ts`, deben coincidir). Son dos columnas CSS; al dibujarlas se mide qué palabra ya no cabe y ahí empieza la vuelta siguiente. Flechas del teclado o de los bordes pasan páginas y **mueven la lectura** a la primera palabra. En pantallas menores el texto sigue bajando como antes.
+- **Dar vuelta la hoja:** la hoja lleva copias sin `data-block`, para que nada se seleccione en ellas. Las caras se cambian a la mitad con `visibility`, porque Safari mostraba el reverso en espejo con `backface-visibility`. La lectura no se detiene. Con "reducir movimiento" las páginas cambian sin animación.
 - El usuario votó las 12 ideas del artifact. Cambios pedidos: biblioteca con botón ••• visible, título, autor, avance y dos portadas por fila, sin colecciones; barra flotante **sin** mini reproductor; lector con un botón que muestra el texto bajo la palabra para subrayar mientras se lee; al tocar el visor aparece un momento el porcentaje del libro.
 - **Clásicos dentro del sitio** (`public/catalog/`): Gutenberg no deja que otra web descargue sus libros (sin CORS) y Standard Ebooks pide verificación humana.
 - *Metamorphosis* se cambió por *Jekyll & Hyde* porque su traducción al inglés tiene derechos, y *Martín Rivas* por *Marianela* porque no hay copia libre en Gutenberg.

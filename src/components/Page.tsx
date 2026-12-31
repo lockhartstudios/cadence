@@ -20,7 +20,7 @@ interface Props {
 export function Page({ view, title, actions, parent, children }: Props) {
   return (
     <>
-      <main className="appear mx-auto max-w-160 px-(--gutter) pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] pb-[calc(env(safe-area-inset-bottom,0px)+7rem)] min-[900px]:mr-0 min-[900px]:ml-55 min-[900px]:max-w-270 min-[900px]:pt-8 min-[900px]:[--gutter:2.5rem]">
+      <main className="appear mx-auto max-w-160 px-(--gutter) pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] pb-[calc(env(safe-area-inset-bottom,0px)+7rem)] min-[900px]:mr-0 min-[900px]:ml-55 min-[900px]:max-w-none min-[900px]:pt-8 min-[900px]:[--gutter:2.5rem]">
         {parent && <BackButton parent={parent} className="-ml-3" />}
         <header className="mb-4 flex min-h-11 items-center justify-between gap-2">
           <h1 className="min-w-0 text-[34px] leading-tight font-bold tracking-tight wrap-anywhere">{title}</h1>

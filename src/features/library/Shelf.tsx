@@ -8,7 +8,7 @@ import { readingTime } from './status'
 
 function Item({ id, book, detail }: { id: string; book: AnyBook; detail: string }) {
   return (
-    <li className="w-29 min-[900px]:w-36">
+    <li className="w-29 min-[900px]:w-[calc((100%-3.6rem)/5)] min-[1200px]:w-[calc((100%-4.5rem)/6)] min-[1600px]:w-[calc((100%-6.3rem)/8)]">
       <a href={paths.book(id)} draggable={false} className="block">
         <BookCover book={book} />
         <span className="mt-2.5 block truncate text-sm font-semibold">{book.title}</span>

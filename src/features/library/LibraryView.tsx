@@ -71,8 +71,8 @@ function Books({ books }: { books: BookMeta[] }) {
       <ul
         className={
           layout === 'grid'
-            ? 'grid grid-cols-2 gap-x-5 gap-y-6 min-[560px]:grid-cols-3 min-[1100px]:grid-cols-5'
-            : 'min-[900px]:max-w-160'
+            ? 'grid grid-cols-2 gap-x-5 gap-y-6 min-[560px]:grid-cols-3 min-[900px]:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]'
+            : 'min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-x-10'
         }
       >
         {sorted.map((book) => (

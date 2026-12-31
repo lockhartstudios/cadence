@@ -49,7 +49,7 @@ export function SearchView() {
 }
 
 const Results = ({ books }: { books: { id: string; book: AnyBook }[] }) => (
-  <ul className="grid grid-cols-3 gap-x-4 gap-y-5 min-[560px]:grid-cols-4 min-[900px]:grid-cols-6">
+  <ul className="grid grid-cols-3 gap-x-4 gap-y-5 min-[560px]:grid-cols-4 min-[900px]:grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]">
     {books.map(({ id, book }) => (
       <li key={id}>
         <a href={paths.book(id)} className="block">

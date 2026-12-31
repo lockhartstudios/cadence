@@ -64,7 +64,7 @@ export function HighlightsView({ id }: { id?: string }) {
       {library && !books.length && <p className="text-soft">{text.empty}</p>}
       {books.map((book) => (
         <Section key={book.id} title={book.title}>
-          <ul className="grid gap-3 min-[900px]:grid-cols-2">
+          <ul className="grid gap-3 min-[900px]:grid-cols-2 min-[1300px]:grid-cols-3">
             {words[book.id] &&
               states[book.id]!.highlights.map((highlight) => {
                 const quote = words[book.id]!.slice(highlight.from, highlight.to + 1).join(' ')
