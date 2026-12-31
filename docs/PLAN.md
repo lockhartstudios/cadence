@@ -115,7 +115,22 @@ Cada casilla es aproximadamente un commit.
 - [x] Prueba en un iPhone real, hecha por el dueño del repo
 - [x] Merge a `main`, que publica la versión nueva
 
-**Después:** rediseño visual, botón de instalar en Android, imágenes dentro del EPUB, traducción al español.
+**Fase 8: rediseño visual** (rama `visual-redisign`)
+
+Referencia: https://claude.ai/artifact/QCDWy2zxMQW5y89hKwTHbS. Estilo Noche, acento ámbar `#FFB340`, interfaz en inglés y español.
+- [x] Rama y reglas
+- [ ] Clásicos de dominio público y script que los prepara
+- [ ] Idiomas y ajustes nuevos
+- [ ] Portadas ilustradas y generadas
+- [ ] Base visual, barra flotante y barra lateral en computador
+- [ ] Inicio, biblioteca, búsqueda, catálogo y ficha del libro
+- [ ] Lector silencioso, texto bajo la palabra, página completa y porcentaje al tocar
+- [ ] Apariencia y ajustes en hojas
+- [ ] Resaltados como tarjetas
+- [ ] Meta diaria
+- [ ] Prueba en un iPhone real y merge a `main` (lo decide el usuario)
+
+**Después:** botón de instalar en Android, imágenes dentro del EPUB.
 
 ## Riesgos
 
@@ -130,6 +145,12 @@ En cada fase, según lo que ya exista: `npm run lint`, `npm test`, `npm run buil
 ## Bitácora
 
 Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más reciente arriba.
+
+### 2026-12-31: Fase 8
+
+- El usuario votó las 12 ideas del artifact. Cambios pedidos: biblioteca con botón ••• visible, título, autor, avance y dos portadas por fila, sin colecciones; barra flotante **sin** mini reproductor; lector con un botón que muestra el texto bajo la palabra para subrayar mientras se lee; al tocar el visor aparece un momento el porcentaje del libro.
+- **Clásicos dentro del sitio** (`public/catalog/`): Gutenberg no deja que otra web descargue sus libros (sin CORS) y Standard Ebooks pide verificación humana.
+- *Metamorphosis* se cambió por *Jekyll & Hyde* porque su traducción al inglés tiene derechos, y *Martín Rivas* por *Marianela* porque no hay copia libre en Gutenberg.
 
 ### 2026-12-30: Fase 7
 
