@@ -1,5 +1,6 @@
 import type { HighlightColor } from '../core/bookState'
 import type { Genre } from '../catalog/books'
+import type { Pace, Period } from '../core/goals'
 import type { ThemeId } from '../core/settings'
 import type { ImportErrorCode } from '../parsers/errors'
 import type { StorageErrorCode } from '../storage/errors'
@@ -96,8 +97,10 @@ export const en = {
     bookPercent: (percent: number) => `${percent}% of the book`,
     timeLeft: (chapterLeft: string, chapter: string, bookLeft: string, book: string) =>
       `Chapter: ${chapterLeft} left of ${chapter}. Book: ${bookLeft} left of ${book}.`,
-    chapterPercent: (percent: number) => `${percent}% of chapter`,
-    chapterLeft: (time: string) => `${time} left`,
+    chapterOf: (n: number, total: number) => `Chapter ${n} of ${total}`,
+    chapterLeft: (percent: number, time: string) => `${percent}% · ${time} left`,
+    nextChapter: 'Next chapter',
+    previousChapter: 'Previous chapter',
   },
 
   discover: {
@@ -142,6 +145,26 @@ export const en = {
     summary: (done: number, goal: number) => `${done} of ${goal} minutes read today`,
     week: 'This week',
     day: (day: string, minutes: number) => `${day}: ${minutes} min`,
+    all: 'Goals',
+    edit: 'Edit goals',
+    names: { day: 'Today', week: 'This week', month: 'This month', year: 'This year' },
+    targets: { day: 'Each day', week: 'Each week', month: 'Each month', year: 'Books this year' },
+    ofTime: (goal: string) => `of ${goal}`,
+    ofBooks: (goal: number) => `of ${goal} books`,
+    books: (count: number) => `${count} book${count === 1 ? '' : 's'}`,
+    pace: { reached: 'Goal reached', onTrack: 'On track', behind: 'Behind' } satisfies Record<Pace, string>,
+    perDay: (minutes: number) => `${minutes} min a day to get there`,
+    left: (time: string) => `${time} to go`,
+    history: 'Your reading',
+    periods: { week: 'Week', month: 'Month', year: 'Year' } satisfies Record<Period, string>,
+    earlier: 'Earlier',
+    later: 'Later',
+    goalLine: (goal: string) => `Goal: ${goal}`,
+    total: (time: string) => `${time} in total`,
+    daysMet: (days: number, total: number) => `daily goal reached on ${days} of ${total} days`,
+    finished: (count: number, year: number) => `${count} book${count === 1 ? '' : 's'} finished in ${year}`,
+    noneFinished: 'Books you finish, or mark as read, appear here.',
+    short: (minutes: number) => (minutes < 60 ? `${minutes}` : `${Math.round(minutes / 60)} h`),
   },
 
   settings: {
@@ -183,6 +206,11 @@ export const en = {
     removeHighlight: 'Remove highlight',
     today: 'Today',
     yesterday: 'Yesterday',
+    allColors: 'All',
+    filter: 'Filter by colour',
+    meanings: 'Colour meanings',
+    meaningsHint: 'Say what each colour stands for. You will see it when highlighting and here, to filter.',
+    meaningExample: 'For example: key idea',
     colors: {
       yellow: 'Yellow',
       green: 'Green',
@@ -198,7 +226,7 @@ export const en = {
       ? 'under 1 min'
       : minutes < 60
         ? `${minutes} min`
-        : `${Math.floor(minutes / 60)} h ${minutes % 60} min`,
+        : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`,
 
   importErrors: {
     drm: 'This book is copy-protected (DRM), so it can’t be opened.',

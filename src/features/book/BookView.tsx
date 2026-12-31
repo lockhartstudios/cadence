@@ -10,7 +10,7 @@ import { BackButton, Page } from '../../components/Page'
 import { iconButton, primaryButton, readButton } from '../../components/styles'
 import { NEW_BOOK_STATE } from '../../core/bookState'
 import { WPM } from '../../core/settings'
-import { updateBookState, updateSettings, useUserData } from '../../storage/userData'
+import { readAgain, updateSettings, useUserData } from '../../storage/userData'
 import { language, strings } from '../../strings'
 import { BookCover } from '../covers/BookCover'
 import { asAnyBook, useCoverTone, type AnyBook } from '../covers/cover'
@@ -89,7 +89,7 @@ export function BookView({ id }: { id: string }) {
                 <a
                   href={paths.read(meta.id)}
                   className={`${readButton} flex items-center justify-center`}
-                  onClick={() => state.finished && updateBookState(meta.id, { finished: false, position: 0 })}
+                  onClick={() => state.finished && readAgain(meta.id)}
                 >
                   {state.finished ? text.again : started ? strings.library.resume : text.start}
                 </a>

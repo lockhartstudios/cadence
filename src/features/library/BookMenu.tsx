@@ -5,7 +5,7 @@ import { paths } from '../../app/route'
 import { Menu, menuItem } from '../../components/Menu'
 import { NEW_BOOK_STATE } from '../../core/bookState'
 import { removeBook, type BookMeta } from '../../storage/library'
-import { updateBookState, useUserData } from '../../storage/userData'
+import { setFinished, useUserData } from '../../storage/userData'
 import { strings } from '../../strings'
 
 const CONFIRM_TIME = 3000
@@ -35,7 +35,7 @@ export function BookMenu({ book, anchor, onClose, onRemoved }: Props) {
         type="button"
         className={menuItem}
         onClick={() => {
-          updateBookState(book.id, { finished: !state.finished })
+          setFinished(book.id, !state.finished)
           onClose()
         }}
       >

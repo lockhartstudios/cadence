@@ -341,3 +341,125 @@ test('keeps the speed on a slow phone with the text visible', async ({ page, bro
   await slowDown(1)
   await page.screenshot({ path: 'test-results/reading.png' })
 })
+
+test('moves between chapters without the list, and reading goes on', async ({ page }) => {
+  await add(page, 'epub3-rich.epub')
+  await open(page, 'The Lighthouse Clock')
+  const previous = page.getByRole('button', { name: 'Previous chapter' })
+  const next = page.getByRole('button', { name: 'Next chapter' })
+  await expect(previous).toBeDisabled()
+  await next.click()
+  await expect(stage(page)).toHaveText('2.')
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
+  await next.click()
+  await expect(next).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
+  await previous.click()
+  await page.getByRole('button', { name: /^Chapter 2 of 3/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: '1. ' }).click()
+  await expect(stage(page)).toHaveText('1.')
+})
+
+test('the guides point at the focus letter and hold still', async ({ page }) => {
+  await add(page, 'epub3-rich.epub')
+  await open(page, 'The Lighthouse Clock')
+  await showText(page)
+  const guides = async () => (await page.getByTestId('guides').boundingBox())!
+  const middle = () =>
+    page.evaluate(() => {
+      const center = (e: Element) => e.getBoundingClientRect().x + e.getBoundingClientRect().width / 2
+      const mark = document.querySelector('[data-testid=mark]')!
+      return Math.abs(center(mark) - center(document.querySelector('[data-testid=focus]')!))
+    })
+  const before = await guides()
+  const word = await stage(page).boundingBox()
+  expect(before.width).toBeCloseTo(word!.width, 0)
+  expect(before.y).toBeGreaterThanOrEqual(word!.y - 0.5)
+  expect(before.y + before.height).toBeLessThanOrEqual(word!.y + word!.height + 0.5)
+  for (const chapter of ['2. The Storm', '3. The Morning']) {
+    await goToChapter(page, chapter)
+    expect(await middle()).toBeLessThan(1)
+    expect(await guides()).toEqual(before)
+  }
+})
+
+test('colours get a meaning, and highlights are filtered by it', async ({ page }) => {
+  await add(page, 'epub3-rich.epub')
+  await open(page, 'The Lighthouse Clock')
+  await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((k) => k.startsWith('cadence:book:'))!
+    const highlights = [60, 70].map((from) => ({ from, to: from + 2, color: 'blue', at: 1 }))
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), highlights }))
+  })
+  await page.reload()
+  await showText(page)
+  await select(page, 'reached', 'lighthouse')
+  await page.getByRole('button', { name: 'Green' }).click()
+  await back(page)
+  await back(page)
+  await page.getByRole('link', { name: 'Highlights' }).first().click()
+  await page.getByRole('button', { name: 'Colour meanings' }).click()
+  await page.getByRole('textbox', { name: 'Green' }).fill('Key idea')
+  await page.keyboard.press('Escape')
+  const filter = page.getByRole('group', { name: 'Filter by colour' })
+  await expect(filter.getByRole('button', { name: /^Key idea/ })).toBeVisible()
+  await filter.getByRole('button', { name: /^Key idea/ }).click()
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1)
+  await filter.getByRole('button', { name: 'Blue 2' }).click()
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(2)
+  await filter.getByRole('button', { name: 'All' }).click()
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(3)
+  await page.reload()
+  await expect(filter.getByRole('button', { name: 'Key idea 1' })).toBeVisible()
+
+  // The meaning is there when choosing a colour.
+  await page.getByRole('button', { name: 'reached the lighthouse' }).click()
+  await page.getByRole('button', { name: 'Open in book' }).click()
+  const { x, y } = await place(page, 'reached')
+  await page.mouse.click(x, y)
+  const bar = page.getByRole('toolbar', { name: 'Highlight' })
+  await expect(bar.getByRole('button', { name: 'Key idea' })).toHaveText('Key idea')
+  const box = (await bar.boundingBox())!
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height)
+  await bar.getByRole('button', { name: 'Blue' }).click()
+  await expect.poll(() => highlighted(page, 'blue')).toContain('reached the lighthouse')
+})
+
+test('the week on the home page opens the goals', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 5, 11, 12))
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'cadence:days',
+      JSON.stringify({ v: 1, days: { '2026-06-08': 1800, '2026-06-09': 1500, '2026-06-10': 300, '2026-06-02': 1200 } }),
+    ),
+  )
+  await page.reload()
+  await add(page, 'plain.txt')
+  await page.getByRole('button', { name: 'More about plain' }).click()
+  await page.getByRole('button', { name: 'Mark as read' }).click()
+  await page.getByRole('link', { name: 'Home' }).click()
+  const week = (await page.getByText('This week').boundingBox())!
+  await page.mouse.click(week.x + 5, week.y + 60) // anywhere on the card
+  await expect(page.getByRole('heading', { name: 'Goals', level: 1 })).toBeVisible()
+  const goal = (name: string) => page.getByRole('listitem').filter({ has: page.getByRole('heading', { name }) })
+  await expect(goal('Today')).toContainText('20 min to go')
+  await expect(goal('This week')).toContainText('1 hof 2 h 20 minOn track20 min a day to get there')
+  await expect(goal('This month')).toContainText('1 h 20 min')
+  await expect(goal('This month')).toContainText('Behind')
+  await expect(goal('This year')).toContainText('1of 12 books')
+  await expect(page.getByRole('listitem', { name: 'Monday: 30 min' })).toBeVisible()
+  await expect(page.getByText('daily goal reached on 2 of 4 days')).toBeVisible()
+  await page.getByRole('button', { name: 'Earlier' }).click()
+  await expect(page.getByRole('listitem', { name: 'Tuesday: 20 min' })).toBeVisible()
+  await page.getByRole('button', { name: 'Month', exact: true }).click()
+  await expect(page.getByRole('listitem', { name: 'June 9: 25 min' })).toBeVisible()
+  await page.getByRole('button', { name: 'Year', exact: true }).click()
+  await expect(page.getByRole('listitem', { name: 'June: 80 min' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Edit goals' }).click()
+  await page.getByRole('slider', { name: 'Each week' }).fill('60')
+  await page.keyboard.press('Escape')
+  await expect(goal('This week')).toContainText('Goal reached')
+})

@@ -113,7 +113,8 @@ test('damaged saved values fall back to safe ones', async () => {
   const { settings, books } = (await start()).useUserData.getState()
   expect(settings).toEqual({
     wpm: 900, gap: 400, follow: false, font: 'literata', theme: 'night', wordSize: 32,
-    goal: 20, language: 'auto', layout: 'grid', sort: 'recent',
+    goal: 20, goalWeek: 140, goalMonth: 600, goalYear: 12, meanings: {},
+    language: 'auto', layout: 'grid', sort: 'recent',
   })
   expect(books.a!.position).toBe(0)
   expect(books.b).toMatchObject({ position: 0, highlights: [] })
@@ -300,6 +301,49 @@ test('reading time is in the backup, and an older backup leaves the newer settin
   app = await start()
   expect(app.useUserData.getState().settings).toMatchObject({ wpm: 300, follow: true, theme: 'paper', goal: 30 })
   expect(app.useUserData.getState().days).toEqual({ '2026-12-31': 120, '2026-12-30': 60 })
+})
+
+test('finished books count once a year, survive removing the book, and are in the backup', async () => {
+  let app = await start()
+  const { meta } = await app.addFile(fixture('epub2-ncx.epub'))
+  app.setFinished(meta.id, true, new Date(2025, 5, 1).getTime())
+  app.readAgain(meta.id)
+  expect(app.getBookState(meta.id)).toMatchObject({ finished: false, position: 0 })
+  app.setFinished(meta.id, true, new Date(2026, 5, 1).getTime())
+  app.setFinished(meta.id, true, new Date(2026, 6, 1).getTime())
+  const years = () => app.useUserData.getState().finished.map(({ at }) => new Date(at).getFullYear())
+  expect(years()).toEqual([2025, 2026])
+  const backup = await app.exportBackup()
+  await app.removeBook(meta.id)
+  app = await start()
+  expect(years()).toEqual([2025, 2026])
+
+  newPhone()
+  app = await start()
+  await app.importBackup(backup)
+  await app.importBackup(backup)
+  expect(years()).toEqual([2025, 2026])
+  app.setFinished(meta.id, false) // marked by mistake
+  expect(years()).toEqual([2025])
+})
+
+test('books finished before there was a list count on the day they were last open', async () => {
+  localStorage.setItem('cadence:book:a', JSON.stringify({ finished: true, openedAt: 5000 }))
+  localStorage.setItem('cadence:book:b', JSON.stringify({ finished: true, openedAt: 0 }))
+  const app = await start()
+  expect(app.useUserData.getState().finished).toEqual([{ id: 'a', at: 5000 }])
+  app.readAgain('a')
+  expect((await start()).useUserData.getState().finished).toEqual([{ id: 'a', at: 5000 }])
+})
+
+test('colour meanings are kept, also with an older backup', async () => {
+  localStorage.setItem('cadence:settings', JSON.stringify({ goal: 30, meanings: { green: 'x'.repeat(99), red: 'no', blue: 4 } }))
+  const app = await start()
+  const { settings } = app.useUserData.getState()
+  expect(settings.meanings).toEqual({ green: 'x'.repeat(24) })
+  expect(settings).toMatchObject({ goalWeek: 210, goalMonth: 900 }) // follow from the daily goal
+  await app.importBackup(JSON.stringify({ app: 'cadence', version: 1, settings: { wpm: 300 }, books: [] }))
+  expect(app.useUserData.getState().settings.meanings.green).toHaveLength(24)
 })
 
 test('a backup of a book copied from the original app also finds its book', async () => {

@@ -1,3 +1,5 @@
+import { HIGHLIGHT_COLORS, type HighlightColor } from './bookState'
+
 /**
  * Same choices as the original app. `legacy` is the value it used to save. Literata, Garamond,
  * Merriweather and Atkinson are part of the app (see main.tsx); the others come with the phone.
@@ -75,7 +77,6 @@ export const LAYOUTS = ['grid', 'list'] as const
 export type Layout = (typeof LAYOUTS)[number]
 export const SORTS = ['recent', 'title', 'author'] as const
 export type Sort = (typeof SORTS)[number]
-export const GOALS = [10, 20, 30, 45] as const
 
 export interface Settings {
   /** Words per minute. */
@@ -89,8 +90,13 @@ export interface Settings {
   theme: ThemeId
   /** Size of the word being read, in pixels. */
   wordSize: number
-  /** Minutes to read each day. */
+  /** Minutes to read each day, week and month, and books to finish in a year. */
   goal: number
+  goalWeek: number
+  goalMonth: number
+  goalYear: number
+  /** What each highlight colour stands for; missing or empty if it keeps its own name. */
+  meanings: Partial<Record<HighlightColor, string>>
   language: Language
   /** How the library is shown. */
   layout: Layout
@@ -99,6 +105,11 @@ export interface Settings {
 
 export const WPM = { min: 100, max: 900, step: 25 }
 export const GAP = { min: 0, max: 1200, step: 100 }
+export const GOAL = { min: 5, max: 180, step: 5 }
+export const GOAL_WEEK = { min: 30, max: 1200, step: 10 }
+export const GOAL_MONTH = { min: 60, max: 5400, step: 30 }
+export const GOAL_YEAR = { min: 1, max: 100, step: 1 }
+export const MEANING_LENGTH = 24
 export const WORD_SIZE = { min: 22, max: 48, step: 2 }
 export const DEFAULT_SETTINGS: Settings = {
   wpm: 275,
@@ -108,6 +119,10 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'night',
   wordSize: 32,
   goal: 20,
+  goalWeek: 140,
+  goalMonth: 600,
+  goalYear: 12,
+  meanings: {},
   language: 'auto',
   layout: 'grid',
   sort: 'recent',
@@ -121,9 +136,20 @@ function inRange(value: unknown, { min, max, step }: typeof WPM, fallback: numbe
   return Math.max(min, Math.min(max, Math.round(value / step) * step))
 }
 
+function cleanMeanings(value: unknown): Settings['meanings'] {
+  const raw = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>
+  const meanings: Settings['meanings'] = {}
+  for (const color of HIGHLIGHT_COLORS) {
+    const text = raw[color]
+    if (typeof text === 'string' && text) meanings[color] = text.slice(0, MEANING_LENGTH)
+  }
+  return meanings
+}
+
 /** Accepts anything (old data, an edited backup) and returns settings that work. */
 export function cleanSettings(value: unknown): Settings {
   const raw = (value && typeof value === 'object' ? value : {}) as Partial<Record<keyof Settings, unknown>>
+  const goal = inRange(raw.goal, GOAL, DEFAULT_SETTINGS.goal)
   return {
     wpm: inRange(raw.wpm, WPM, DEFAULT_SETTINGS.wpm),
     gap: inRange(raw.gap, GAP, DEFAULT_SETTINGS.gap),
@@ -131,7 +157,12 @@ export function cleanSettings(value: unknown): Settings {
     font: FONTS.find((font) => font.id === raw.font)?.id ?? DEFAULT_SETTINGS.font,
     theme: oneOf(THEMES, raw.theme, DEFAULT_SETTINGS.theme),
     wordSize: inRange(raw.wordSize, WORD_SIZE, DEFAULT_SETTINGS.wordSize),
-    goal: oneOf<number>(GOALS, raw.goal, DEFAULT_SETTINGS.goal),
+    goal,
+    // Until chosen, the longer goals follow from the daily one.
+    goalWeek: inRange(raw.goalWeek ?? goal * 7, GOAL_WEEK, DEFAULT_SETTINGS.goalWeek),
+    goalMonth: inRange(raw.goalMonth ?? goal * 30, GOAL_MONTH, DEFAULT_SETTINGS.goalMonth),
+    goalYear: inRange(raw.goalYear, GOAL_YEAR, DEFAULT_SETTINGS.goalYear),
+    meanings: cleanMeanings(raw.meanings),
     language: oneOf(LANGUAGES, raw.language, DEFAULT_SETTINGS.language),
     layout: oneOf(LAYOUTS, raw.layout, DEFAULT_SETTINGS.layout),
     sort: oneOf(SORTS, raw.sort, DEFAULT_SETTINGS.sort),

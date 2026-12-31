@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { cleanBookState, NEW_BOOK_STATE, type BookState } from '../core/bookState'
 import { cleanDays, dayKey, mergeDays, type Days } from '../core/days'
+import { addFinished, cleanFinished, dropFinished, type Finished } from '../core/goals'
 import { cleanSettings, type Settings } from '../core/settings'
 
 /**
@@ -10,6 +11,7 @@ import { cleanSettings, type Settings } from '../core/settings'
 const PREFIX = 'cadence:'
 const SETTINGS = `${PREFIX}settings`
 const DAYS = `${PREFIX}days`
+const FINISHED = `${PREFIX}finished`
 const BOOK = `${PREFIX}book:`
 /** Saved with every value, to convert it if its shape changes one day. */
 const VERSION = 1
@@ -26,6 +28,8 @@ interface UserData {
   books: Record<string, SavedState>
   /** Time read each day. */
   days: Days
+  /** Books read to the end, for the goal of the year. */
+  finished: Finished[]
   /** The last save failed: changes will be lost when the app closes. */
   saveFailed: boolean
 }
@@ -54,7 +58,17 @@ function load(): UserData {
   } catch {
     // Storage blocked by the browser: the app still works, without saving.
   }
-  return { settings: cleanSettings(read(SETTINGS)), books, days: cleanDays(read(DAYS)?.days), saveFailed: false }
+  const list = read(FINISHED)?.list
+  return {
+    settings: cleanSettings(read(SETTINGS)),
+    books,
+    days: cleanDays(read(DAYS)?.days),
+    // Books finished before there was a list count on the last day they were open.
+    finished: cleanFinished(
+      list ?? Object.entries(books).flatMap(([id, state]) => (state.finished ? { id, at: state.openedAt } : [])),
+    ),
+    saveFailed: false,
+  }
 }
 
 export const useUserData = create<UserData>(load)
@@ -90,6 +104,29 @@ function saveDays(days: Days): void {
   if (!Object.keys(days).length) return
   useUserData.setState({ days })
   save(DAYS, { days })
+}
+
+function saveFinished(finished: Finished[]): void {
+  useUserData.setState({ finished })
+  save(FINISHED, { list: finished })
+}
+
+/** Marks a book as read or not, and counts it for the year. */
+export function setFinished(id: string, finished: boolean, now = Date.now()): void {
+  const list = useUserData.getState().finished
+  saveFinished(finished ? addFinished(list, [{ id, at: now }]) : dropFinished(list, id))
+  updateBookState(id, { finished })
+}
+
+/** To begin again. Having read it before still counts. */
+export function readAgain(id: string): void {
+  saveFinished(useUserData.getState().finished)
+  updateBookState(id, { finished: false, position: 0 })
+}
+
+export function mergeFinished(other: unknown): void {
+  const more = cleanFinished(other)
+  if (more.length) saveFinished(addFinished(useUserData.getState().finished, more))
 }
 
 export const getBookState = (id: string): SavedState => useUserData.getState().books[id] ?? NEW_BOOK_STATE

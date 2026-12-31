@@ -5,6 +5,7 @@ import { useRoute, watchDepth } from './app/route'
 import { FONTS } from './core/settings'
 import { BookView } from './features/book/BookView'
 import { DiscoverView } from './features/discover/DiscoverView'
+import { GoalsView } from './features/goal/GoalsView'
 import { HighlightsView } from './features/highlights/HighlightsView'
 import { HomeView } from './features/home/HomeView'
 import { LibraryView } from './features/library/LibraryView'
@@ -43,6 +44,8 @@ function Screen() {
       return <LibraryView />
     case 'search':
       return <SearchView />
+    case 'goals':
+      return <GoalsView />
     case 'highlights':
       return <HighlightsView key={route.id} id={route.id} />
     case 'book':

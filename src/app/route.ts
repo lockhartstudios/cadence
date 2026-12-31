@@ -1,7 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react'
 
 export type Route =
-  | { view: 'home' | 'discover' | 'library' | 'search' }
+  | { view: 'home' | 'discover' | 'library' | 'search' | 'goals' }
   /** Highlights of one book, or of all of them. */
   | { view: 'highlights'; id?: string }
   /** Details of a book of the library, or of a classic. */
@@ -14,6 +14,7 @@ export const paths = {
   discover: '#/discover',
   library: '#/library',
   search: '#/search',
+  goals: '#/goals',
   highlights: (id?: string) => (id ? `#/highlights/${encodeURIComponent(id)}` : '#/highlights'),
   book: (id: string) => `#/book/${encodeURIComponent(id)}`,
   read: (id: string) => `#/read/${encodeURIComponent(id)}`,
@@ -27,7 +28,7 @@ export function parseHash(hash: string): Route {
   } catch {
     return { view: 'library' }
   }
-  if (view === 'library' || view === 'search' || view === 'discover') return { view }
+  if (view === 'library' || view === 'search' || view === 'discover' || view === 'goals') return { view }
   if (view === 'highlights') return id ? { view, id } : { view }
   if (view === 'read' && id) return { view: 'reading', id }
   if (view === 'book' && id) return { view, id }

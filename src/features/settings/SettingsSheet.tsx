@@ -3,8 +3,9 @@ import { errorText } from '../../app/errorText'
 import { saveFile } from '../../app/saveFile'
 import { Segmented } from '../../components/Segmented'
 import { Sheet } from '../../components/Sheet'
+import { Slider } from '../../components/Slider'
 import { button } from '../../components/styles'
-import { GAP, GOALS, LANGUAGES, WPM, type Language } from '../../core/settings'
+import { GAP, GOAL, LANGUAGES, WPM, type Language } from '../../core/settings'
 import { backupFileName, exportBackup, importBackup } from '../../storage/backup'
 import { updateSettings, useUserData } from '../../storage/userData'
 import { strings } from '../../strings'
@@ -18,34 +19,27 @@ export function SettingsSheet({ onClose, onRestored }: { onClose: () => void; on
   return (
     <Sheet title={text.title} onClose={onClose}>
       <div className="divide-y divide-line">
-        <Slider name={text.speed} value={`${wpm} ${strings.reader.wpm}`}>
-          <input
-            type="range"
-            aria-label={text.speed}
-            className="h-11 w-full"
-            {...WPM}
-            value={wpm}
-            onChange={(event) => updateSettings({ wpm: Number(event.target.value) })}
-          />
-        </Slider>
-        <Slider name={text.gap} value={text.seconds(gap / 1000)}>
-          <input
-            type="range"
-            aria-label={text.gap}
-            className="h-11 w-full"
-            {...GAP}
-            value={gap}
-            onChange={(event) => updateSettings({ gap: Number(event.target.value) })}
-          />
-        </Slider>
-        <Row name={text.goal}>
-          <Segmented
-            label={text.goal}
-            value={goal}
-            options={GOALS.map((value) => ({ value: value as number, label: text.minutes(value) }))}
-            onChange={(goal) => updateSettings({ goal })}
-          />
-        </Row>
+        <Slider
+          name={text.speed}
+          text={`${wpm} ${strings.reader.wpm}`}
+          value={wpm}
+          range={WPM}
+          onChange={(wpm) => updateSettings({ wpm })}
+        />
+        <Slider
+          name={text.gap}
+          text={text.seconds(gap / 1000)}
+          value={gap}
+          range={GAP}
+          onChange={(gap) => updateSettings({ gap })}
+        />
+        <Slider
+          name={text.goal}
+          text={text.minutes(goal)}
+          value={goal}
+          range={GOAL}
+          onChange={(goal) => updateSettings({ goal })}
+        />
         <Row name={text.language}>
           <Segmented
             label={text.language}
@@ -63,16 +57,6 @@ export function SettingsSheet({ onClose, onRestored }: { onClose: () => void; on
 const Row = ({ name, children }: { name: string; children: ReactNode }) => (
   <div className="py-3.5">
     <p className="mb-2.5">{name}</p>
-    {children}
-  </div>
-)
-
-const Slider = ({ name, value, children }: { name: string; value: string; children: ReactNode }) => (
-  <div className="pt-3.5 pb-1">
-    <p className="flex justify-between gap-3">
-      {name}
-      <span className="shrink-0 text-soft">{value}</span>
-    </p>
     {children}
   </div>
 )

@@ -4,7 +4,7 @@ import { paths } from '../../app/route'
 import { Page } from '../../components/Page'
 import { ReaderEngine } from '../../core/engine'
 import { getBook } from '../../storage/library'
-import { getBookState, updateBookState, useUserData } from '../../storage/userData'
+import { getBookState, setFinished, updateBookState, useUserData } from '../../storage/userData'
 import { strings } from '../../strings'
 import { Reader } from './Reader'
 
@@ -28,7 +28,7 @@ export function ReaderView({ id }: { id: string }) {
           })
         current = new ReaderEngine(book, useUserData.getState().settings, getBookState(id).position, {
           onPosition: save,
-          onFinish: () => updateBookState(id, { finished: true }),
+          onFinish: () => setFinished(id, true),
         })
         save(current.getState().index)
         setEngine(current)

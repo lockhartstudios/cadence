@@ -29,8 +29,11 @@ export function ChapterSheet({ engine, onClose }: { engine: ReaderEngine; onClos
                 onClose()
               }}
             >
-              <span>{title}</span>
+              <span className="min-w-0 flex-1">{title}</span>
               {n === current && <Icon name="check" size={20} />}
+              <span className="shrink-0 text-[13px] font-normal text-soft">
+                {strings.duration(Math.round(engine.chapterTime(n) / 60000))}
+              </span>
             </button>
           </li>
         ))}

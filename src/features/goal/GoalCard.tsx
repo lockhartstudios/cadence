@@ -1,21 +1,24 @@
 import { dayKey, minutesOn, weekOf } from '../../core/days'
+import { paths } from '../../app/route'
+import { Icon } from '../../components/Icon'
 import { card } from '../../components/styles'
+import { minutesIn } from '../../core/goals'
 import { useUserData } from '../../storage/userData'
 import { language, strings } from '../../strings'
 
-const TALLEST = 52
+const TALLEST = 48
 
 /** Minutes read today and this week. A missed day is just a short bar. */
 export function GoalCard() {
   const days = useUserData((data) => data.days)
-  const goal = useUserData((data) => data.settings.goal)
+  const { goal, goalWeek } = useUserData((data) => data.settings)
   const text = strings.goal
   const today = new Date()
   const done = minutesOn(days, today)
   const week = weekOf(today).map((date) => ({ date, minutes: minutesOn(days, date) }))
   const most = Math.max(goal, ...week.map(({ minutes }) => minutes))
   return (
-    <section className={`${card} flex items-center gap-5 rounded-[24px]`}>
+    <section className={`${card} relative flex items-center gap-5 rounded-[24px]`}>
       <div className="shrink-0">
         <h2 className="mb-2 text-[17px] font-bold tracking-tight">{text.title}</h2>
         <svg viewBox="0 0 120 120" className="size-29" role="img" aria-label={text.summary(done, goal)}>
@@ -43,8 +46,22 @@ export function GoalCard() {
         </svg>
       </div>
       <div className="min-w-0 flex-1">
-        <h3 className="text-[13px] text-soft">{text.week}</h3>
-        <ul className="mt-3 grid h-24 grid-cols-7 items-end gap-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-[13px] text-soft">{text.week}</h3>
+          {/* The link covers the whole card. */}
+          <a
+            href={paths.goals}
+            className="flex items-center text-[15px] font-semibold text-accent after:absolute after:inset-0 after:rounded-[24px]"
+          >
+            {text.all}
+            <Icon name="next" size={16} />
+          </a>
+        </div>
+        <p className="text-[15px] font-semibold">
+          {strings.duration(minutesIn(days, weekOf(today)))}{' '}
+          <span className="font-normal text-soft">{text.ofTime(strings.duration(goalWeek))}</span>
+        </p>
+        <ul className="mt-2 grid h-22 grid-cols-7 items-end gap-1.5">
           {week.map(({ date, minutes }) => (
             <li
               key={dayKey(date)}

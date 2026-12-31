@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react'
 import { HIGHLIGHT_COLORS, type HighlightColor } from '../../core/bookState'
+import type { Settings } from '../../core/settings'
+import { strings } from '../../strings'
 
 export const COLOR_VALUES: Record<Exclude<HighlightColor, 'underline'>, string> = {
   yellow: '#f0d33c',
@@ -27,3 +29,7 @@ export function highlightStyle(color: HighlightColor): CSSProperties {
     ? { textDecoration: 'underline 2px var(--accent)', textUnderlineOffset: 4 }
     : { background: `color-mix(in srgb, ${COLOR_VALUES[color]} 45%, var(--page))` }
 }
+
+/** What the reader decided it means, or else the name of the colour. */
+export const colorName = (color: HighlightColor, meanings: Settings['meanings']): string =>
+  meanings[color]?.trim() || strings.highlights.colors[color]

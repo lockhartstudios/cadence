@@ -13,7 +13,7 @@ import { SettingsSheet } from '../settings/SettingsSheet'
 import { BookText } from './BookText'
 import { ChapterSheet } from './ChapterSheet'
 import { PagedText } from './PagedText'
-import { BookPercent, ChapterProgress } from './Progress'
+import { BookPercent, ChapterNav } from './Progress'
 import { Stage } from './Stage'
 import { useEngine } from './useEngine'
 import { useReadingTime } from './useReadingTime'
@@ -153,10 +153,10 @@ export function Reader({ engine, bookId, title }: { engine: ReaderEngine; bookId
         )}
 
         <footer className={`shrink-0 pt-2.5 wide:flex wide:flex-row-reverse wide:items-center wide:gap-7 ${quiet}`}>
-          <ChapterProgress engine={engine} />
+          <ChapterNav engine={engine} onList={() => openSheet('chapters')} />
           {/* A phone on its side has no room for the speed. */}
           <label
-            className={`flex items-center [@media(max-height:460px)]:hidden wide:mt-0 wide:flex-1 wide:flex-row wide:gap-4 ${textOpen ? 'mt-1 gap-4' : 'mt-3 flex-col'}`}
+            className={`flex items-center [@media(max-height:460px)]:hidden wide:mt-0 wide:flex-1 wide:flex-row wide:gap-4 ${textOpen ? 'gap-4' : 'mt-3 flex-col'}`}
           >
             <span className="shrink-0">
               <b className={textOpen ? 'text-[17px]' : 'text-[28px] tracking-tight'}>{wpm}</b>{' '}

@@ -91,8 +91,10 @@ export const es: Strings = {
     bookPercent: (percent) => `${percent} % del libro`,
     timeLeft: (chapterLeft, chapter, bookLeft, book) =>
       `Capítulo: quedan ${chapterLeft} de ${chapter}. Libro: quedan ${bookLeft} de ${book}.`,
-    chapterPercent: (percent) => `${percent} % del capítulo`,
-    chapterLeft: (time) => `Quedan ${time}`,
+    chapterOf: (n, total) => `Capítulo ${n} de ${total}`,
+    chapterLeft: (percent, time) => `${percent} % · quedan ${time}`,
+    nextChapter: 'Capítulo siguiente',
+    previousChapter: 'Capítulo anterior',
   },
 
   discover: {
@@ -137,6 +139,27 @@ export const es: Strings = {
     summary: (done, goal) => `${done} de ${goal} minutos leídos hoy`,
     week: 'Esta semana',
     day: (day, minutes) => `${day}: ${minutes} min`,
+    all: 'Metas',
+    edit: 'Editar metas',
+    names: { day: 'Hoy', week: 'Esta semana', month: 'Este mes', year: 'Este año' },
+    targets: { day: 'Cada día', week: 'Cada semana', month: 'Cada mes', year: 'Libros este año' },
+    ofTime: (goal) => `de ${goal}`,
+    ofBooks: (goal) => `de ${goal} libros`,
+    books: (count) => `${count} libro${count === 1 ? '' : 's'}`,
+    pace: { reached: 'Meta cumplida', onTrack: 'Vas bien', behind: 'Vas atrás' },
+    perDay: (minutes) => `${minutes} min al día para llegar`,
+    left: (time) => `Faltan ${time}`,
+    history: 'Tu lectura',
+    periods: { week: 'Semana', month: 'Mes', year: 'Año' },
+    earlier: 'Anterior',
+    later: 'Siguiente',
+    goalLine: (goal) => `Meta: ${goal}`,
+    total: (time) => `${time} en total`,
+    daysMet: (days, total) => `meta diaria cumplida ${days} de ${total} días`,
+    finished: (count, year) =>
+      count === 1 ? `1 libro terminado en ${year}` : `${count} libros terminados en ${year}`,
+    noneFinished: 'Aquí aparecen los libros que terminas o marcas como leídos.',
+    short: (minutes) => (minutes < 60 ? `${minutes}` : `${Math.round(minutes / 60)} h`),
   },
 
   settings: {
@@ -178,6 +201,11 @@ export const es: Strings = {
     removeHighlight: 'Quitar resaltado',
     today: 'Hoy',
     yesterday: 'Ayer',
+    allColors: 'Todos',
+    filter: 'Filtrar por color',
+    meanings: 'Significado de los colores',
+    meaningsHint: 'Escribe qué significa cada color. Lo verás al resaltar y aquí, para filtrar.',
+    meaningExample: 'Por ejemplo: idea clave',
     colors: {
       yellow: 'Amarillo',
       green: 'Verde',
@@ -193,7 +221,7 @@ export const es: Strings = {
       ? 'menos de 1 min'
       : minutes < 60
         ? `${minutes} min`
-        : `${Math.floor(minutes / 60)} h ${minutes % 60} min`,
+        : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`,
 
   importErrors: {
     drm: 'Este libro está protegido contra copia (DRM), así que no se puede abrir.',
