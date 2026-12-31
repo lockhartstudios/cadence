@@ -1,5 +1,5 @@
 import JSZip from 'jszip'
-import { BOLD, ITALIC, normalizeChapters, type Chapter, type ParsedBook } from '../core/book'
+import { BOLD, ITALIC, normalizeChapters, type BookDetails, type Chapter, type ParsedBook } from '../core/book'
 import { cleanText, tokenize } from '../core/tokenizer'
 import { ImportError } from './errors'
 
@@ -176,7 +176,20 @@ export async function parseEpub(data: ArrayBuffer): Promise<ParsedBook> {
     chapters: normalizeChapters(chapters),
     title: info('title'),
     author: info('creator'),
+    ...details(),
     covers: await findCovers(),
+  }
+
+  function details(): BookDetails {
+    const year = Number(/^-?\d{4}/.exec(info('date'))?.[0])
+    // Descriptions often carry HTML written as text.
+    const about = parseHtml(info('description')).body.textContent!.replace(/\s+/g, ' ').trim()
+    return {
+      ...(info('language') && { language: info('language') }),
+      ...(about && { about }),
+      ...(info('subject') && { genre: info('subject') }),
+      ...(year > 0 && { year }),
+    }
   }
 
   async function readContents(): Promise<Chapter[]> {

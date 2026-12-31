@@ -111,7 +111,10 @@ test('damaged saved values fall back to safe ones', async () => {
   localStorage.setItem('cadence:book:a', '{broken')
   localStorage.setItem('cadence:book:b', '{"position":-4,"highlights":[null,{"from":3,"to":1}]}')
   const { settings, books } = (await start()).useUserData.getState()
-  expect(settings).toEqual({ wpm: 900, gap: 400, follow: true, font: 'literata' })
+  expect(settings).toEqual({
+    wpm: 900, gap: 400, follow: false, font: 'literata', theme: 'night', wordSize: 32,
+    goal: 20, language: 'auto', layout: 'grid', sort: 'recent',
+  })
   expect(books.a!.position).toBe(0)
   expect(books.b).toMatchObject({ position: 0, highlights: [] })
 })
@@ -161,7 +164,7 @@ test('copies books, progress, highlights and settings, and leaves the originals'
   expect(await app.migrateLegacy()).toEqual({ copied: 2 })
 
   expect(await titles(app)).toEqual(['The Lighthouse Clock', 'notes'])
-  expect(app.useUserData.getState().settings).toEqual({ wpm: 425, gap: 0, follow: false, font: 'garamond' })
+  expect(app.useUserData.getState().settings).toMatchObject({ wpm: 425, gap: 0, follow: false, font: 'garamond' })
   const state = app.getBookState(rich().id)
   expect(state).toMatchObject({
     position: 70, chapter: '2. The Storm', finished: false,
@@ -277,6 +280,26 @@ test('a backup restores progress on a new phone when the book is added', async (
   await app.addFile(fixture('epub2-ncx.epub'))
   expect(app.getBookState(meta.id)).toMatchObject({ position: 20, highlights: [mark(1, 3)] })
   expect(app.getBookState(meta.id).waiting).toBeUndefined()
+})
+
+test('reading time is in the backup, and an older backup leaves the newer settings alone', async () => {
+  let app = await start()
+  app.addReadingTime(90, new Date(2026, 11, 31))
+  app.addReadingTime(30, new Date(2026, 11, 31))
+  const backup = await app.exportBackup()
+  newPhone()
+  app = await start()
+  app.addReadingTime(60, new Date(2026, 11, 30))
+  app.updateSettings({ theme: 'paper', goal: 30 })
+  await app.importBackup(backup)
+  expect(app.useUserData.getState().days).toEqual({ '2026-12-31': 120, '2026-12-30': 60 })
+
+  const old = { app: 'cadence', version: 1, settings: { wpm: 300, gap: 0, follow: true, font: 'georgia' }, books: [] }
+  app.updateSettings({ theme: 'paper', goal: 30 })
+  await app.importBackup(JSON.stringify(old))
+  app = await start()
+  expect(app.useUserData.getState().settings).toMatchObject({ wpm: 300, follow: true, theme: 'paper', goal: 30 })
+  expect(app.useUserData.getState().days).toEqual({ '2026-12-31': 120, '2026-12-30': 60 })
 })
 
 test('a backup of a book copied from the original app also finds its book', async () => {

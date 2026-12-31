@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLibrary } from '../../app/library'
-import { Nav } from '../../components/Nav'
-import { Notices } from '../../components/Notices'
+import { paths } from '../../app/route'
+import { Page } from '../../components/Page'
 import { ReaderEngine } from '../../core/engine'
 import { getBook } from '../../storage/library'
 import { getBookState, updateBookState, useUserData } from '../../storage/userData'
@@ -43,13 +43,8 @@ export function ReaderView({ id }: { id: string }) {
 
   if (typeof engine !== 'string') return <Reader engine={engine} bookId={id} title={title} />
   return (
-    <>
-      <main className="mx-auto max-w-160 p-4 pb-24">
-        <h1 className="mb-2 text-[1.3rem] font-bold">{strings.appName}</h1>
-        <Notices />
-        <p>{engine === 'loading' ? strings.loading : strings.reader.notFound}</p>
-      </main>
-      <Nav view="reading" />
-    </>
+    <Page view="reading" title={title} parent={paths.library}>
+      <p>{engine === 'loading' ? strings.loading : strings.reader.notFound}</p>
+    </Page>
   )
 }

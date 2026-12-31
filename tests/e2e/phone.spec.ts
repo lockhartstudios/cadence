@@ -10,6 +10,7 @@ async function openBook(page: Page) {
   await page.getByRole('button', { name: 'Add books or text' }).click()
   await page.getByLabel('Add books', { exact: true }).setInputFiles(fixture('epub3-rich.epub'))
   await page.getByRole('link', { name: 'The Lighthouse Clock' }).click()
+  await page.getByRole('link', { name: 'Start reading' }).click()
   await expect(stage(page)).toBeVisible()
 }
 
@@ -60,29 +61,36 @@ test('on a phone the backup goes to the share menu', async ({ page }) => {
     })
   })
   await openBook(page)
-  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('button', { name: 'Themes & text' }).click()
+  await page.getByRole('button', { name: 'More settings' }).click()
   await page.getByRole('button', { name: 'Save backup' }).click()
   await expect
     .poll(() => page.evaluate(() => (window as unknown as { shared: string }).shared))
     .toMatch(/^cadence-backup-.*\.json$/)
 })
 
-test('the book text opens above the navigation bar', async ({ page }) => {
+test('word, text and controls all fit, also on a small phone and on its side', async ({ page }) => {
   await openBook(page)
-  await page.getByRole('button', { name: 'Choose starting word' }).click()
-  const place = async (name: 'region' | 'navigation') => (await page.getByRole(name).last().boundingBox())!
-  await expect
-    .poll(async () => {
-      const [text, nav] = [await place('region'), await place('navigation')]
-      return text.y + text.height <= nav.y
-    })
-    .toBe(true)
+  await page.getByRole('button', { name: 'Show text' }).click()
+  for (const [width, height] of [[390, 760], [375, 550], [320, 500], [740, 340]] as const) {
+    await page.setViewportSize({ width, height })
+    const place = async (role: 'button' | 'region', name: string) =>
+      (await page.getByRole(role, { name, exact: true }).boundingBox())!
+    const [word, text, play] = [
+      await place('button', 'Word area'), await place('region', 'Book text'), await place('button', 'Play'),
+    ]
+    const size = `${width}×${height}`
+    expect(word.y + word.height, size).toBeLessThanOrEqual(text.y + 1)
+    expect(text.height, size).toBeGreaterThan(70)
+    expect(text.y + text.height, size).toBeLessThanOrEqual(play.y)
+    expect(play.y + play.height, size).toBeLessThanOrEqual(height)
+  }
 })
 
 test('everything that can be tapped is at least 44 px high', async ({ page }) => {
   const small = () =>
     page.evaluate(() =>
-      [...document.querySelectorAll<HTMLElement>('button, nav a, select, label:has(input[type=file])')]
+      [...document.querySelectorAll<HTMLElement>('button, nav a, select, [role=group] a, label:has(input[type=file])')]
         .filter((e) => e.checkVisibility())
         .map((e) => {
           const extra = parseFloat(getComputedStyle(e, '::after').top) || 0
@@ -95,10 +103,18 @@ test('everything that can be tapped is at least 44 px high', async ({ page }) =>
   expect(await small()).toEqual([])
   await page.keyboard.press('Escape')
   await openBook(page)
-  await page.getByRole('button', { name: 'Settings' }).click()
+  expect(await small()).toEqual([])
+  await page.getByRole('button', { name: 'Themes & text' }).click()
+  expect(await small()).toEqual([])
+  await page.getByRole('button', { name: 'More settings' }).click()
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
   expect(await small()).toEqual([])
   await page.keyboard.press('Escape')
-  await expect(page.getByRole('region', { name: 'Settings' })).toBeHidden()
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeHidden()
+  await page.getByRole('button', { name: 'Back' }).click()
+  await expect(page.getByRole('link', { name: 'Start reading' })).toBeVisible()
+  expect(await small()).toEqual([])
   await page.getByRole('link', { name: 'Library' }).click()
+  await page.getByRole('button', { name: 'More about The Lighthouse Clock' }).click()
   expect(await small()).toEqual([])
 })

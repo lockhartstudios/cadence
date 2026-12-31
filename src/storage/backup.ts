@@ -1,8 +1,8 @@
 import { cleanBookState, mergeBookStates, moveBookState } from '../core/bookState'
-import { cleanSettings } from '../core/settings'
+import type { Settings } from '../core/settings'
 import { proportional } from '../core/sameBook'
 import { listMeta } from './db'
-import { getBookState, updateBookState, updateSettings, useUserData, type Waiting } from './userData'
+import { getBookState, mergeReadingDays, updateBookState, updateSettings, useUserData, type Waiting } from './userData'
 
 /**
  * A small file with settings, progress and highlights, but not the books themselves. Progress of
@@ -16,7 +16,7 @@ export class BackupError extends Error {
 }
 
 export async function exportBackup(): Promise<string> {
-  const { settings, books } = useUserData.getState()
+  const { settings, books, days } = useUserData.getState()
   const library = new Map((await listMeta()).map((meta) => [meta.id, meta]))
   const entries = Object.entries(books).flatMap(([id, { waiting, ...state }]) => {
     const meta = library.get(id)
@@ -25,7 +25,7 @@ export async function exportBackup(): Promise<string> {
     return [{ id, title: meta?.title, textHash: source.textHash, wordCount: source.wordCount, state }]
   })
   return JSON.stringify(
-    { app: APP, version: VERSION, exportedAt: new Date().toISOString(), settings, books: entries },
+    { app: APP, version: VERSION, exportedAt: new Date().toISOString(), settings, days, books: entries },
     null,
     1,
   )
@@ -49,7 +49,9 @@ export async function importBackup(text: string): Promise<{ books: number; waiti
       updateBookState(id, { ...mergeBookStates(getBookState(id), saved), waiting: { textHash, wordCount } })
     }
   }
-  updateSettings(cleanSettings(data.settings))
+  // An older backup lacks the newer settings: those stay as they are.
+  updateSettings(data.settings as Partial<Settings>)
+  mergeReadingDays(data.days)
   return { books: data.books.length, waiting }
 }
 
@@ -58,8 +60,8 @@ interface Entry extends Waiting {
   state: unknown
 }
 
-function parse(text: string): { settings: unknown; books: Entry[] } {
-  let data: { app?: unknown; version?: unknown; settings?: unknown; books?: unknown } | null
+function parse(text: string): { settings: unknown; days: unknown; books: Entry[] } {
+  let data: { app?: unknown; version?: unknown; settings?: unknown; days?: unknown; books?: unknown } | null
   try {
     data = JSON.parse(text)
   } catch {
@@ -68,5 +70,5 @@ function parse(text: string): { settings: unknown; books: Entry[] } {
   if (data?.app !== APP || data.version !== VERSION || !Array.isArray(data.books)) throw new BackupError()
   const valid = (entry: Partial<Entry> | null): entry is Entry =>
     typeof entry?.id === 'string' && typeof entry.textHash === 'string' && Number(entry.wordCount) > 0
-  return { settings: data.settings, books: data.books.filter(valid) }
+  return { settings: data.settings, days: data.days, books: data.books.filter(valid) }
 }

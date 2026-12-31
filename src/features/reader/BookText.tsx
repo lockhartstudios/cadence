@@ -48,11 +48,6 @@ export function BookText({ engine, bookId, className, onPick }: Props) {
   const hold = useRef<ReturnType<typeof setTimeout>>(undefined)
   const [picked, setPicked] = useState<Picked | null>(null)
 
-  // It opens low on the page: without this, on a phone it would stay behind the navigation bar.
-  useEffect(() => {
-    box.current!.scrollIntoView({ block: 'nearest' })
-  }, [])
-
   // Keeps the current word in the middle part of the box.
   useLayoutEffect(() => {
     const view = box.current!
@@ -122,7 +117,7 @@ export function BookText({ engine, bookId, className, onPick }: Props) {
         role="region"
         aria-label={strings.reader.text}
         tabIndex={0}
-        className={`scroll-mb-24 overflow-auto rounded-md bg-page p-4 font-book select-text ${className}`}
+        className={`overflow-auto overscroll-contain p-4 pb-14 font-book select-text ${className}`}
         onClick={onTap}
         onPointerDown={() => {
           clearTimeout(hold.current)
@@ -195,7 +190,7 @@ const BlockText = memo(
             <span
               key={n}
               style={run.current ? { ...style, background: undefined } : style}
-              className={run.current ? 'bg-accent text-page' : undefined}
+              className={run.current ? 'rounded-[4px] bg-accent text-on-accent' : undefined}
               {...(run.current && { 'data-current': true })}
               {...(run.highlight && { 'data-highlight': run.highlight.color })}
             >

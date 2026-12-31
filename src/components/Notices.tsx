@@ -12,18 +12,18 @@ export function Notices() {
   return (
     <>
       {updateReady && (
-        <p className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-line p-3">
+        <p className="mb-5 flex items-center justify-between gap-3 rounded-[20px] bg-page p-3 pl-4 text-[15px]">
           {strings.update.ready}
           <button type="button" className={`${button} shrink-0`} onClick={applyUpdate}>
             {strings.update.apply}
           </button>
         </p>
       )}
-      <p role="status" className="whitespace-pre-line text-soft not-empty:mb-4">
+      <p role="status" className="text-[15px] whitespace-pre-line text-soft not-empty:mb-4">
         {notice}
       </p>
       {saveFailed && (
-        <p role="alert" className="mb-4 rounded-lg border border-focus p-3">
+        <p role="alert" className="mb-5 rounded-[20px] border border-focus p-4 text-[15px]">
           {strings.progressNotSaved}
         </p>
       )}

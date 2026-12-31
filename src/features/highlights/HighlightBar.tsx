@@ -22,7 +22,7 @@ export function HighlightBar({ top, bottom, onChoose }: Props) {
       role="toolbar"
       aria-label={strings.highlights.toolbar}
       style={{ top: y }}
-      className="fixed left-1/2 z-60 flex -translate-x-1/2 items-center gap-3 rounded-full border border-line bg-page px-3.5 py-2 shadow-[0_6px_20px_#0006]"
+      className="glass fixed left-1/2 z-60 flex -translate-x-1/2 items-center gap-3 rounded-full px-3.5 py-2 text-ink"
       onPointerDown={(event) => event.preventDefault()} // keeps the text selected
     >
       {HIGHLIGHT_COLORS.map((color) => (

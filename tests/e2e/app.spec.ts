@@ -22,7 +22,27 @@ async function add(page: Page, ...names: string[]) {
 }
 async function open(page: Page, title: string) {
   await page.getByRole('link', { name: title }).first().click()
+  await page.getByRole('link', { name: 'Start reading' }).click()
   await expect(stage(page)).toBeVisible()
+}
+async function goToChapter(page: Page, title: string) {
+  await page.getByRole('button', { name: /^Chapter:/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: title }).click()
+}
+const showText = (page: Page) => page.getByRole('button', { name: 'Show text' }).click()
+async function openSettings(page: Page) {
+  await page.getByRole('button', { name: 'Themes & text' }).click()
+  await page.getByRole('button', { name: 'More settings' }).click()
+}
+const back = (page: Page) => page.getByRole('button', { name: 'Back' }).click()
+/** Drags over the text, from the middle of one word to the middle of another. */
+async function select(page: Page, first: string, last: string) {
+  const from = await place(page, first)
+  const to = await place(page, last)
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  await page.mouse.move(to.x, to.y, { steps: 5 })
+  await page.mouse.up()
 }
 /** Where a word of the book text is on the screen. */
 const place = (page: Page, word: string) =>
@@ -53,14 +73,19 @@ test('adds a book, reads it, and keeps the place after closing', async ({ page }
   await expect(page.getByRole('navigation')).toBeHidden()
   await expect(stage(page)).not.toHaveText(/^(1\.|The|Arrival)$/) // it moves on by itself
   await stage(page).click()
-  await page.getByRole('button', { name: 'Exit full screen' }).click()
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
   const word = await stage(page).textContent()
   await page.reload()
   await expect(stage(page)).toHaveText(word!)
 
+  // Back goes through the screens in order, also after a reload.
+  await back(page)
+  await expect(page.getByRole('heading', { name: 'The Lighthouse Clock' })).toBeVisible()
+  await back(page)
+  await expect(page.getByRole('heading', { name: 'Library', level: 1 })).toBeVisible()
   await page.getByRole('link', { name: 'Home' }).click()
   await expect(page.getByRole('heading', { name: 'Continue reading' })).toBeVisible()
-  await page.goBack()
+  await page.getByRole('link', { name: 'Continue', exact: true }).click()
   await expect(stage(page)).toHaveText(word!)
 })
 
@@ -74,6 +99,7 @@ test('says why some files could not be added', async ({ page }) => {
 test('fixed: spaces can be typed in the search box after opening a book', async ({ page }) => {
   await add(page, 'epub3-rich.epub', 'spanish.epub')
   await open(page, 'The Lighthouse Clock')
+  await back(page)
   await page.getByRole('link', { name: 'Search' }).click()
   await page.getByRole('searchbox').pressSequentially('the light')
   await expect(page.getByRole('searchbox')).toHaveValue('the light')
@@ -84,71 +110,156 @@ test('space plays and pauses in the reader', async ({ page }) => {
   await add(page, 'epub2-ncx.epub')
   await open(page, 'An Accidental Garden')
   await page.keyboard.press('Space')
-  await expect(text(page)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
   await page.keyboard.press('Space')
-  await expect(page.getByRole('button', { name: 'Exit full screen' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
 })
 
 test('starts from a tapped word', async ({ page }) => {
   await add(page, 'epub3-rich.epub')
   await open(page, 'The Lighthouse Clock')
-  await page.getByLabel('Chapter', { exact: true }).selectOption({ label: '2. The Storm' })
-  await page.getByRole('button', { name: 'Choose starting word' }).click()
+  await goToChapter(page, '2. The Storm')
+  await showText(page)
   const { x, y } = await place(page, 'crack')
   await page.touchscreen.tap(x, y)
   await expect(stage(page)).toHaveText('crack')
+
+  // The same on the full page; playing goes back to one word.
+  await page.getByRole('button', { name: 'Full page' }).click()
+  await expect(stage(page)).toBeHidden()
+  const other = await place(page, 'wind')
+  await page.touchscreen.tap(other.x, other.y)
+  await page.getByRole('button', { name: 'Back to one word' }).click()
+  await expect(stage(page)).toHaveText('wind')
+  await page.getByRole('button', { name: 'Hide text' }).click()
   await expect(text(page)).toBeHidden()
 })
 
-test('highlights a selection, lists it, returns to it and removes it', async ({ page }) => {
+/** The word being read is drawn apart, so a highlight can be in several pieces. */
+const highlighted = async (page: Page, color: string) =>
+  (await page.locator(`[data-highlight=${color}]`).allTextContents()).join('').trim()
+
+test('highlights while reading, and the highlight becomes a card', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', { value: () => true })
+    Object.defineProperty(navigator, 'share', {
+      value: async ({ files }: { files: File[] }) =>
+        Object.assign(window, { shared: { name: files[0]!.name, size: files[0]!.size } }),
+    })
+  })
+  await page.reload()
   await add(page, 'epub3-rich.epub')
   await open(page, 'The Lighthouse Clock')
-  await page.getByRole('button', { name: 'Choose starting word' }).click()
-  const from = await place(page, 'reached')
-  const to = await place(page, 'lighthouse')
-  // From the middle of one word to the middle of another: whole words are taken.
-  await page.mouse.move(from.x, from.y)
-  await page.mouse.down()
-  await page.mouse.move(to.x, to.y, { steps: 5 })
-  await page.mouse.up()
+  await showText(page)
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
+  await expect(page.locator('[data-current]')).not.toHaveText(/^(1\.|The|Arrival)\s*$/) // the text follows
+  // Holding the text to select it stops the reading.
+  await page.getByRole('button', { name: 'Pause' }).waitFor()
+  await select(page, 'reached', 'lighthouse')
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
   await page.screenshot({ path: 'test-results/selection.png' })
   await page.getByRole('button', { name: 'Green' }).click()
-  await expect(page.locator('[data-highlight=green]').first()).toHaveText('reached the lighthouse')
-  await page.screenshot({ path: 'test-results/highlight.png' })
+  await expect.poll(() => highlighted(page, 'green')).toBe('reached the lighthouse')
 
   // Tapping it brings the colours back.
   const again = await place(page, 'reached')
   await page.mouse.click(again.x, again.y)
-  await page.getByRole('button', { name: 'Underline' }).click()
-  await expect(page.locator('[data-highlight=underline]').first()).toHaveText('reached the lighthouse')
+  await page.getByRole('button', { name: 'Purple' }).click()
+  await expect.poll(() => highlighted(page, 'purple')).toBe('reached the lighthouse')
+  await page.screenshot({ path: 'test-results/highlight.png' })
 
   await page.reload()
-  await page.getByRole('button', { name: 'Highlights' }).click()
-  const list = page.getByRole('dialog')
-  await expect(list).toContainText('Today')
-  await list.getByRole('button', { name: 'reached the lighthouse' }).click()
-  await expect(stage(page)).not.toHaveText(/^(1\.|The|Arrival)$/) // it moves on by itself
-  await page.getByRole('button', { name: 'Highlights' }).click()
-  await list.getByRole('button', { name: 'Remove' }).click()
-  await expect(list).toContainText('No highlights yet')
+  await page.getByRole('link', { name: 'Highlights' }).click()
+  await page.getByRole('button', { name: 'reached the lighthouse' }).click()
+  const card = page.getByRole('dialog', { name: 'Highlight card' })
+  await expect(card).toContainText('The Lighthouse Clock')
+  await card.getByRole('button', { name: 'Share as image' }).click()
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { shared?: { name: string; size: number } }).shared))
+    .toMatchObject({ name: 'cadence-quote.png' })
+  await page.screenshot({ path: 'test-results/card.png' })
+  await card.getByRole('button', { name: 'Open in book' }).click()
+  await expect(stage(page)).toHaveText('reached')
+  await page.getByRole('link', { name: 'Highlights' }).click()
+  await page.getByRole('button', { name: 'reached the lighthouse' }).click()
+  await card.getByRole('button', { name: 'Remove' }).click()
+  await expect(page.getByText('No highlights yet')).toBeVisible()
+})
+
+test('touching the word shows for a moment how much of the book is read', async ({ page }) => {
+  await add(page, 'epub3-rich.epub')
+  await open(page, 'The Lighthouse Clock')
+  await goToChapter(page, '3. The Morning')
+  await expect(page.getByText(/% of the book/)).toBeHidden()
+  await stage(page).click()
+  await expect(page.getByText(/^7\d% of the book$/)).toBeVisible()
+  await expect(page.getByText(/% of the book/)).toBeHidden({ timeout: 4000 })
 })
 
 test('settings apply at once and are remembered', async ({ page }) => {
   await add(page, 'epub2-ncx.epub')
   await open(page, 'An Accidental Garden')
-  await page.getByRole('button', { name: 'Settings' }).click()
-  await page.getByLabel(/^Speed/).fill('600')
-  await page.getByLabel('Font').selectOption('Georgia')
-  await page.getByLabel('Show book text').uncheck()
+  await page.getByRole('button', { name: 'Themes & text' }).click()
+  await page.getByRole('button', { name: 'Georgia' }).click()
+  await page.getByRole('button', { name: 'Paper' }).click()
+  await page.getByLabel('Word size').fill('44')
+  await page.screenshot({ path: 'test-results/appearance.png' })
+  await page.getByRole('button', { name: 'More settings' }).click()
+  await page.getByLabel('Speed', { exact: true }).fill('600')
   await page.screenshot({ path: 'test-results/settings.png' })
   await page.keyboard.press('Escape')
+  await showText(page)
   await page.reload()
   await expect(stage(page)).toHaveCSS('font-family', /^Georgia/)
-  await stage(page).click()
+  await expect(stage(page)).toHaveCSS('font-size', '44px')
+  await expect(stage(page)).toHaveCSS('color', 'rgb(51, 39, 28)')
+  await expect(text(page)).toBeVisible()
   await expect(page.getByText('600 wpm')).toBeVisible()
-  await expect(text(page)).toBeHidden()
-  await page.getByRole('button', { name: 'Faster +' }).click()
+  await page.getByLabel('Words per minute').fill('625')
   await expect(page.getByText('625 wpm')).toBeVisible()
+})
+
+test('the language can be changed', async ({ page }) => {
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('button', { name: 'Español' }).click()
+  await expect(page.getByRole('heading', { name: 'Inicio', level: 1 })).toBeVisible()
+  await page.reload()
+  await page.getByRole('link', { name: 'Biblioteca', exact: true }).click()
+  await expect(page.getByText('Tu biblioteca está vacía')).toBeVisible()
+})
+
+test('a classic can be found, added and read', async ({ page }) => {
+  await page.getByRole('link', { name: 'Discover' }).click()
+  await page.screenshot({ path: 'test-results/discover.png' })
+  await page.getByRole('link', { name: 'Marianela' }).first().click()
+  await expect(page.getByText('Benito Pérez Galdós · 1878 · Novel')).toBeVisible()
+  await page.getByLabel('Your speed').fill('500')
+  await expect(page.getByText('1 h 42 min')).toBeVisible()
+  await page.getByRole('button', { name: 'Add to library' }).click()
+  await page.getByRole('link', { name: 'Start reading' }).click()
+  await expect(stage(page)).toHaveText('I.')
+  await back(page)
+  await page.getByRole('link', { name: 'Library' }).click()
+  await expect(page.getByRole('listitem')).toHaveCount(1)
+})
+
+test('reading counts for the daily goal', async ({ page }) => {
+  await page.evaluate(() => {
+    const now = new Date()
+    const two = (n: number) => String(n).padStart(2, '0')
+    const today = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`
+    localStorage.setItem('cadence:days', JSON.stringify({ v: 1, days: { [today]: 299.5 } }))
+  })
+  await page.reload()
+  await add(page, 'epub3-rich.epub')
+  await open(page, 'The Lighthouse Clock')
+  await stage(page).click()
+  await page.waitForTimeout(1200)
+  await stage(page).click()
+  await back(page)
+  await page.getByRole('link', { name: 'Home' }).click()
+  await expect(page.getByRole('img', { name: '5 of 20 minutes read today' })).toBeVisible()
+  await page.screenshot({ path: 'test-results/home.png' })
 })
 
 test('a saved backup can be restored', async ({ page }) => {
@@ -157,15 +268,15 @@ test('a saved backup can be restored', async ({ page }) => {
   await page.reload()
   await add(page, 'epub2-ncx.epub')
   await open(page, 'An Accidental Garden')
-  await page.getByLabel('Chapter', { exact: true }).selectOption({ label: 'Leaves' })
-  await page.getByRole('button', { name: 'Settings' }).click()
+  await goToChapter(page, 'Leaves')
+  await openSettings(page)
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Save backup' }).click()
   const file = await (await download).path()
   await page.evaluate(() => localStorage.clear())
   await page.reload()
   await expect(stage(page)).toHaveText('Seeds')
-  await page.getByRole('button', { name: 'Settings' }).click()
+  await openSettings(page)
   await page.getByLabel('Restore backup').setInputFiles({
     name: 'backup.json', mimeType: 'application/json', buffer: (await import('node:fs')).readFileSync(file),
   })
@@ -173,13 +284,28 @@ test('a saved backup can be restored', async ({ page }) => {
   await expect(stage(page)).toHaveText('Leaves')
 })
 
-test('removing a book needs two taps', async ({ page }) => {
+test('the menu of a book marks it as read, and removing needs two taps', async ({ page }) => {
   await add(page, 'plain.txt')
+  const more = page.getByRole('button', { name: 'More about plain' })
+  await more.click()
   await page.getByRole('button', { name: 'Mark as read' }).click()
   await expect(page.getByText('✓ Read')).toBeVisible()
+  await more.click()
   await page.getByRole('button', { name: 'Remove' }).click()
   await page.getByRole('button', { name: 'Tap again to remove' }).click()
   await expect(page.getByText('Your bookcase is empty')).toBeVisible()
+})
+
+test('holding a book opens its menu instead of the book', async ({ page }) => {
+  await add(page, 'plain.txt')
+  const box = (await page.getByRole('link', { name: 'plain' }).boundingBox())!
+  await page.mouse.move(box.x + 50, box.y + 50)
+  await page.mouse.down()
+  await expect(page.getByRole('button', { name: 'Mark as read' })).toBeVisible()
+  await page.mouse.up()
+  await expect(page).toHaveURL(/library$/)
+  await page.mouse.click(5, 300)
+  await expect(page.getByRole('button', { name: 'Mark as read' })).toBeHidden()
 })
 
 test('pasted text opens ready to read', async ({ page }) => {
@@ -193,10 +319,11 @@ test('pasted text opens ready to read', async ({ page }) => {
 test('keeps the speed on a slow phone with the text visible', async ({ page, browserName }) => {
   await add(page, 'long.epub')
   await open(page, 'The Very Long Walk')
-  await page.getByRole('button', { name: 'Settings' }).click()
-  await page.getByLabel(/^Speed/).fill('900')
+  await openSettings(page)
+  await page.getByLabel('Speed', { exact: true }).fill('900')
   await page.getByLabel(/^Pause after/).fill('0')
   await page.keyboard.press('Escape')
+  await showText(page)
   // Only Chrome can pretend to be six times slower; Safari runs at full speed.
   const slowDown = async (rate: number) => {
     if (browserName !== 'chromium') return

@@ -120,14 +120,14 @@ Cada casilla es aproximadamente un commit.
 Referencia: https://claude.ai/artifact/QCDWy2zxMQW5y89hKwTHbS. Estilo Noche, acento ámbar `#FFB340`, interfaz en inglés y español.
 - [x] Rama y reglas
 - [x] Clásicos de dominio público y script que los prepara
-- [ ] Idiomas y ajustes nuevos
-- [ ] Portadas ilustradas y generadas
-- [ ] Base visual, barra flotante y barra lateral en computador
-- [ ] Inicio, biblioteca, búsqueda, catálogo y ficha del libro
-- [ ] Lector silencioso, texto bajo la palabra, página completa y porcentaje al tocar
-- [ ] Apariencia y ajustes en hojas
-- [ ] Resaltados como tarjetas
-- [ ] Meta diaria
+- [x] Idiomas y ajustes nuevos
+- [x] Portadas ilustradas y generadas
+- [x] Base visual, barra flotante y barra lateral en computador
+- [x] Inicio, biblioteca, búsqueda, catálogo y ficha del libro
+- [x] Lector silencioso, texto bajo la palabra, página completa y porcentaje al tocar
+- [x] Apariencia y ajustes en hojas
+- [x] Resaltados como tarjetas
+- [x] Meta diaria
 - [ ] Prueba en un iPhone real y merge a `main` (lo decide el usuario)
 
 **Después:** botón de instalar en Android, imágenes dentro del EPUB.
@@ -151,6 +151,17 @@ Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más
 - El usuario votó las 12 ideas del artifact. Cambios pedidos: biblioteca con botón ••• visible, título, autor, avance y dos portadas por fila, sin colecciones; barra flotante **sin** mini reproductor; lector con un botón que muestra el texto bajo la palabra para subrayar mientras se lee; al tocar el visor aparece un momento el porcentaje del libro.
 - **Clásicos dentro del sitio** (`public/catalog/`): Gutenberg no deja que otra web descargue sus libros (sin CORS) y Standard Ebooks pide verificación humana.
 - *Metamorphosis* se cambió por *Jekyll & Hyde* porque su traducción al inglés tiene derechos, y *Martín Rivas* por *Marianela* porque no hay copia libre en Gutenberg.
+
+- **Ficha antes de leer:** tocar un libro en la biblioteca abre su ficha; el botón "Continue" del inicio va directo al lector.
+- **Texto bajo la palabra:** es el ajuste `follow`. Ahora parte apagado para lectores nuevos. Quien ya tenía ajustes guardados, o viene de la app original, conserva lo que tenía.
+- **Atrás:** `watchDepth` anota la profundidad en `history.state` para que el botón nunca saque de la app.
+- **Textos:** leer `strings` siempre al dibujar, nunca copiarlo en una constante de módulo, porque cambia con el idioma.
+- **Portadas:** `src/features/covers/art.ts`. Las generadas dependen solo del título y no se guardan. Cambiar paletas o patrones cambia las portadas de todos.
+- **Vidrio:** se imita con desenfoque. No animarlo.
+- **Barra de estado** `black-translucent`: el reloj es blanco siempre, por eso el lector deja negra esa franja también en los temas claros.
+- **Respaldo:** `days` es opcional y la versión sigue en 1. Uno antiguo no pisa los ajustes nuevos.
+- **Clásicos:** `npm run catalog` los vuelve a generar. No están en la precarga del service worker (3,5 MB). Si cambia un EPUB hay que actualizar `words` en `src/catalog/books.ts`; el test avisa. Cambiar un archivo ya publicado cambia su id.
+- **Por probar en iPhone real:** vidrio, selección con el dedo bajo la palabra, arrastrar las hojas para cerrarlas, mantener presionada una portada y compartir la tarjeta.
 
 ### 2026-12-30: Fase 7
 

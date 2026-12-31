@@ -53,3 +53,22 @@ export async function importText(text: string): Promise<void> {
     setNotice(errorText(error))
   }
 }
+
+/** Downloads a classic and adds it to the library. Returns what went wrong, if anything. */
+export async function addClassic(id: string): Promise<string | undefined> {
+  let file: File
+  try {
+    const response = await fetch(`${import.meta.env.BASE_URL}catalog/${id}.epub`)
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    file = new File([await response.blob()], `${id}.epub`)
+  } catch {
+    return strings.book.addFailed
+  }
+  try {
+    await addFile(file, undefined, id)
+  } catch (error) {
+    return errorText(error)
+  }
+  await refreshLibrary()
+  void protectStorage()
+}

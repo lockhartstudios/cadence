@@ -1,39 +1,61 @@
 @import 'tailwindcss';
 
-/* Colours carried over unchanged from legacy/index.html. */
-:root {
-  --bg: #d9d0d0;
-  --page: #d9d3d0;
-  --ink: #2c262b;
-  --soft: #4d454b;
-  --line: #8e848c;
-  --accent: #5b2a4a;
-  --focus: #b71c1c;
+/* The app is always dark. The reader can choose other colours: they are set on its own box. */
+:root,
+[data-theme='night'] {
+  --bg: #000;
+  --page: #1c1c1e;
+  --raised: #2c2c2e;
+  --ink: #fff;
+  --soft: #a0a0a7;
+  --line: #38383a;
+  --accent: #ffb340;
+  --on-accent: #2b1a00;
+  --focus: #ff5c52;
+  --glass: #242426f2;
+  color-scheme: dark;
+}
+
+[data-theme='gray'] {
+  --bg: #2c2c2e;
+  --page: #3a3a3c;
+  --raised: #505053;
+  --ink: #ececf0;
+  --soft: #b9b9c0;
+  --line: #545458;
+  --accent: #ffb340;
+  --on-accent: #2b1a00;
+  --focus: #ff8a80;
+  --glass: #3a3a3cf2;
+  color-scheme: dark;
+}
+
+[data-theme='white'] {
+  --bg: #fff;
+  --page: #f2f2f7;
+  --raised: #fff;
+  --ink: #111;
+  --soft: #636368;
+  --line: #d8d8dd;
+  --accent: #985700;
+  --on-accent: #fff;
+  --focus: #d3202a;
+  --glass: #fffffff0;
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --bg: #231f22;
-    --page: #2e292d;
-    --ink: #d9d0d5;
-    --soft: #d9d2d0;
-    --line: #6e656c;
-    --accent: #d8d0d9;
-    --focus: #ff5c52;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme='dark'] {
-  --bg: #231f22;
-  --page: #2e292d;
-  --ink: #d9d0d5;
-  --soft: #d9d2d0;
-  --line: #6e656c;
-  --accent: #d8d0d9;
-  --focus: #ff5c52;
-  color-scheme: dark;
+[data-theme='paper'] {
+  --bg: #eadfce;
+  --page: #f6eee1;
+  --raised: #fffaf2;
+  --ink: #33271c;
+  --soft: #6a5a49;
+  --line: #d3c4ae;
+  --accent: #8a4a00;
+  --on-accent: #fff;
+  --focus: #a8231c;
+  --glass: #f6eee1f0;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -42,9 +64,14 @@
   --color-ink: var(--ink);
   --color-soft: var(--soft);
   --color-line: var(--line);
+  --color-raised: var(--raised);
+  --color-glass: var(--glass);
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-focus: var(--focus);
   --font-reading: 'Literata Variable', Literata, Georgia, serif;
+  /* The iPhone's own font: nothing to download, and it looks at home. */
+  --font-app: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
   /* The font chosen in settings; only for the book itself. */
   --font-book: var(--book-font, var(--font-reading));
 }
@@ -82,37 +109,19 @@
     accent-color: var(--accent);
   }
 
-  progress {
-    appearance: none;
-    overflow: hidden;
-    border-radius: 9999px;
-    background: var(--line);
-  }
-  progress::-webkit-progress-bar {
-    background: var(--line);
-  }
-  progress::-webkit-progress-value {
-    background: var(--accent);
-  }
-  progress::-moz-progress-bar {
-    background: var(--accent);
-  }
-
   html {
     @apply bg-bg; /* seen when iPhone bounces past the end of the page */
   }
 
   body {
-    @apply bg-bg text-ink font-reading;
-    /* Clear of the notch. The navigation bar looks after the bottom. */
-    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0
-      env(safe-area-inset-left, 0px);
+    @apply bg-bg text-ink font-app;
+    -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
   }
 
   /* Quick taps on "Faster" must not zoom, and holding a button must not select its text. */
   button,
-  nav a,
+  a,
   summary,
   label {
     touch-action: manipulation;
@@ -120,6 +129,86 @@
     -webkit-user-select: none;
     -webkit-touch-callout: none;
   }
+}
+
+@layer components {
+  /* Imitates the glass of iOS: web pages cannot use the real one. Never animate it, phones stall. */
+  .glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(20px) saturate(1.7);
+    backdrop-filter: blur(20px) saturate(1.7);
+    box-shadow:
+      0 8px 28px #0006,
+      inset 0 0 0 0.5px #ffffff38;
+  }
+
+  /* A row of covers that moves sideways to the edges of the screen. */
+  .shelf {
+    display: flex;
+    gap: 0.9rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--gutter);
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 0.25rem var(--gutter) 1rem;
+    scrollbar-width: none;
+  }
+  .shelf::-webkit-scrollbar {
+    display: none;
+  }
+  .shelf > * {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  dialog.sheet {
+    transition: translate 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+    @starting-style {
+      translate: 0 100%;
+    }
+  }
+  dialog.sheet::backdrop {
+    background: #0009;
+  }
+  dialog.sheet[data-clear]::backdrop {
+    background: transparent;
+  }
+
+  .appear {
+    animation: appear 0.22s ease-out;
+  }
+  .peek {
+    animation: peek 2.2s ease-in-out both;
+  }
+  @keyframes peek {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    12%,
+    75% {
+      opacity: 1;
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after,
+    ::backdrop {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+:root {
+  --gutter: max(1.25rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
 }
 
 /* Whole words picked in the book text; see BookText.tsx. */

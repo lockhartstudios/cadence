@@ -1,9 +1,9 @@
-import type { BookText } from '../core/book'
+import type { BookDetails, BookText } from '../core/book'
 import { StorageError, toStorageError } from './errors'
 import { transaction } from './idb'
 
 /** What the library shows without loading the text. */
-export interface BookMeta {
+export interface BookMeta extends BookDetails {
   id: string
   title: string
   author: string
@@ -17,6 +17,8 @@ export interface BookMeta {
   textHash: string
   /** Came from the original app, so `id` is not a content hash. */
   legacy: boolean
+  /** Set for the classics that come with Cadence. */
+  catalogId?: string
 }
 
 const NAME = 'cadence'

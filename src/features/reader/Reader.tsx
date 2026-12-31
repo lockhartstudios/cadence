@@ -1,49 +1,59 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Nav } from '../../components/Nav'
+import { useEffect, useState } from 'react'
+import { paths } from '../../app/route'
+import { Icon } from '../../components/Icon'
 import { Notices } from '../../components/Notices'
-import { button, iconButton, primaryButton } from '../../components/styles'
-import { useDismiss } from '../../components/useDismiss'
+import { BackButton } from '../../components/Page'
+import { iconButton, primaryButton } from '../../components/styles'
 import type { ReaderEngine } from '../../core/engine'
 import { WPM } from '../../core/settings'
 import { getBookState, updateSettings, useUserData } from '../../storage/userData'
 import { strings } from '../../strings'
-import { HighlightsList } from '../highlights/HighlightsList'
-import { SettingsPanel } from '../settings/SettingsPanel'
+import { AppearanceSheet } from '../settings/AppearanceSheet'
+import { SettingsSheet } from '../settings/SettingsSheet'
 import { BookText } from './BookText'
-import { ChapterProgress, PositionSlider, TimeLeft } from './Progress'
+import { ChapterSheet } from './ChapterSheet'
+import { BookPercent, ChapterProgress } from './Progress'
 import { Stage } from './Stage'
 import { useEngine } from './useEngine'
+import { useReadingTime } from './useReadingTime'
 import { useWakeLock } from './useWakeLock'
 
-const text = strings.reader
+/** How long the percentage of the book stays after a tap. */
+const PEEK = 2200
 
 /**
- * Two looks for the same screen: with every control, and full screen while reading. Pausing
- * stays in full screen until the reader leaves it.
+ * One quiet screen: the word, and around it controls that fade while reading. The text of the book
+ * can be shown under the word, to follow it and highlight, or take the whole page.
  */
 export function Reader({ engine, bookId, title }: { engine: ReaderEngine; bookId: string; title: string }) {
+  const text = strings.reader
   const settings = useUserData((data) => data.settings)
   const playing = useEngine(engine, (e) => e.getState().playing)
-  const [full, setFull] = useState(false)
-  const [textOpen, setTextOpen] = useState(false)
-  const [listOpen, setListOpen] = useState(false)
+  const chapter = useEngine(engine, (e) => e.book.chapters[e.getState().chapter]!.title)
+  const [sheet, setSheet] = useState<'chapters' | 'appearance' | 'settings' | null>(null)
+  const [fullPage, setFullPage] = useState(false)
+  const [taps, setTaps] = useState(0)
+  const { follow, wpm } = settings
+  const textOpen = follow || fullPage
 
   useEffect(() => engine.setPace(settings), [engine, settings])
   useWakeLock(playing)
+  useReadingTime(engine)
 
-  // Starting to read, from any button or key, opens the full screen.
-  const { follow } = settings
+  // Reading happens word by word, so starting it leaves the full page.
+  useEffect(
+    () =>
+      engine.subscribe(() => {
+        if (engine.getState().playing) setFullPage(false)
+      }),
+    [engine],
+  )
+
   useEffect(() => {
-    let was = engine.getState().playing
-    return engine.subscribe(() => {
-      const now = engine.getState().playing
-      if (now && !was) {
-        setFull(true)
-        setTextOpen(follow)
-      }
-      was = now
-    })
-  }, [engine, follow])
+    if (!taps) return
+    const timer = setTimeout(() => setTaps(0), PEEK)
+    return () => clearTimeout(timer)
+  }, [taps])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -61,171 +71,138 @@ export function Reader({ engine, bookId, title }: { engine: ReaderEngine; bookId
     }
   }, [engine])
 
-  function exit() {
+  function openSheet(name: typeof sheet) {
     engine.pause()
-    setFull(false)
-    setTextOpen(false)
+    setSheet(name)
   }
 
-  function pickWord(word: number) {
-    engine.jump(word)
-    if (!full) setTextOpen(false)
-  }
-
-  const stageHeight = full ? (textOpen ? 'h-[30dvh]' : 'h-[65dvh]') : 'h-44'
+  const quiet = `transition-opacity duration-500 ${playing ? 'opacity-35' : ''}`
   return (
-    <>
-      <main
-        className={
-          full
-            ? 'fixed inset-0 mx-auto flex max-w-160 flex-col pt-[calc(env(safe-area-inset-top,0px)+4rem)] pr-[calc(env(safe-area-inset-right,0px)+1rem)] pb-[calc(env(safe-area-inset-bottom,0px)+0.6rem)] pl-[calc(env(safe-area-inset-left,0px)+1rem)]'
-            : 'mx-auto max-w-160 p-4 pb-24'
-        }
-      >
-        {!full && (
-          <>
-            <header className="relative mb-1 flex items-center justify-between">
-              <h1 className="text-[1.3rem] font-bold">{strings.appName}</h1>
-              <Tools
-                onHighlights={() => setListOpen(true)}
-                onRestored={() => engine.seek(getBookState(bookId).position)}
-              />
-            </header>
-            <p className="mb-3 text-soft">{title}</p>
+    <div
+      data-theme={settings.theme}
+      className="fixed inset-0 z-10 flex flex-col bg-bg px-(--gutter) pt-[env(safe-area-inset-top,0px)] pb-[max(env(safe-area-inset-bottom,0px),0.9rem)] text-ink"
+    >
+      {/* The clock of the iPhone is always white, also over a light theme. */}
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[env(safe-area-inset-top,0px)] bg-black" />
+      <main className="mx-auto flex min-h-0 w-full max-w-170 flex-1 flex-col">
+        <header className={`-mx-2.5 flex shrink-0 items-center pt-1 ${quiet}`}>
+          <BackButton parent={paths.library} />
+          <button
+            type="button"
+            className="min-h-11 min-w-0 flex-1 px-1 text-center leading-tight"
+            onClick={() => openSheet('chapters')}
+          >
+            <span className="sr-only">{text.chapter}: </span>
+            <span className="block truncate text-[15px] font-semibold">{chapter}</span>
+            <span className="block truncate text-xs text-soft">{title}</span>
+          </button>
+          <a href={paths.highlights(bookId)} aria-label={strings.highlights.title} className={iconButton}>
+            <Icon name="highlights" size={22} />
+          </a>
+          <button
+            type="button"
+            aria-label={strings.settings.appearance}
+            className={`${iconButton} text-[19px] font-semibold`}
+            onClick={() => openSheet('appearance')}
+          >
+            Aa
+          </button>
+        </header>
+        {!playing && (
+          <div className="mt-2 shrink-0">
             <Notices />
-            <ChapterSelect
+          </div>
+        )}
+
+        {!fullPage && (
+          <div className={`relative min-h-24 ${textOpen ? 'h-[24dvh] shrink-0' : 'flex-1'}`}>
+            <Stage
               engine={engine}
-              onChange={(chapter) => {
-                engine.goToChapter(chapter)
-                setTextOpen(false)
+              className="size-full"
+              onTap={() => {
+                engine.toggle()
+                setTaps(taps + 1)
               }}
             />
-          </>
+            {!!taps && <BookPercent key={taps} engine={engine} />}
+          </div>
         )}
-        <Stage engine={engine} className={`shrink-0 ${stageHeight}`} />
-        {full ? (
-          <SpeedBar wpm={settings.wpm} />
-        ) : (
-          <>
-            <PositionSlider engine={engine} />
-            <TimeLeft engine={engine} />
-            <button type="button" className={`${primaryButton} my-2.5 w-full`} onClick={() => engine.toggle()}>
-              {playing ? text.pause : text.play}
+        {textOpen && (
+          <div className="relative min-h-0 flex-1">
+            <BookText
+              engine={engine}
+              bookId={bookId}
+              onPick={(word) => engine.jump(word)}
+              className={`size-full ${fullPage ? 'px-1 text-[19px] leading-relaxed' : 'rounded-[20px] bg-page text-[17px]'}`}
+            />
+            <button
+              type="button"
+              aria-label={fullPage ? text.shrinkText : text.expandText}
+              className={`${iconButton} glass absolute right-2 bottom-2`}
+              onClick={() => {
+                engine.pause()
+                setFullPage(!fullPage)
+              }}
+            >
+              <Icon name={fullPage ? 'shrink' : 'expand'} size={20} />
+            </button>
+          </div>
+        )}
+
+        <footer className={`shrink-0 pt-1 ${quiet}`}>
+          <ChapterProgress engine={engine} />
+          {/* A phone on its side has no room for the speed. */}
+          <label
+            className={`flex items-center [@media(max-height:460px)]:hidden ${textOpen ? 'mt-1 gap-4' : 'mt-3 flex-col'}`}
+          >
+            <span className="shrink-0">
+              <b className={textOpen ? 'text-[17px]' : 'text-[28px] tracking-tight'}>{wpm}</b>{' '}
+              <span className="text-sm text-soft">{text.wpm}</span>
+            </span>
+            <input
+              type="range"
+              aria-label={text.speed}
+              className="h-11 w-full"
+              {...WPM}
+              value={wpm}
+              onChange={(event) => updateSettings({ wpm: Number(event.target.value) })}
+            />
+          </label>
+          <div className="mt-2 flex items-center gap-3">
+            <button
+              type="button"
+              aria-pressed={textOpen}
+              aria-label={textOpen ? text.hideText : text.showText}
+              className="grid size-12 shrink-0 place-items-center rounded-full bg-page aria-pressed:bg-ink/20 aria-pressed:text-accent"
+              onClick={() => {
+                updateSettings({ follow: !textOpen })
+                setFullPage(false)
+              }}
+            >
+              <Icon name="text" />
             </button>
             <button
               type="button"
-              className={`${button} mb-2.5 block`}
-              aria-expanded={textOpen}
-              onClick={() => {
-                engine.pause()
-                setTextOpen(!textOpen)
-              }}
+              className={`${primaryButton} flex flex-1 items-center justify-center gap-2`}
+              onClick={() => engine.toggle()}
             >
-              {text.pickWord}
+              <Icon name={playing ? 'pause' : 'play'} size={20} />
+              {playing ? text.pause : text.play}
             </button>
-          </>
-        )}
-        {textOpen && (
-          <BookText
-            engine={engine}
-            bookId={bookId}
-            onPick={pickWord}
-            className={full ? 'mt-4 min-h-0 flex-1' : 'max-h-72'}
-          />
-        )}
-        {full ? (
-          <div className="mt-auto pt-3">
-            <ChapterProgress engine={engine} />
           </div>
-        ) : (
-          <p className="mt-2 text-sm text-soft">{text.hint}</p>
-        )}
+        </footer>
       </main>
-      {full && !playing && (
-        <button
-          type="button"
-          aria-label={text.exit}
-          className={`${iconButton} fixed top-[calc(env(safe-area-inset-top,0px)+0.5rem)] right-3 z-20 border border-line`}
-          onClick={exit}
-        >
-          ✕
-        </button>
+
+      {sheet === 'chapters' && <ChapterSheet engine={engine} onClose={() => setSheet(null)} />}
+      {sheet === 'appearance' && (
+        <AppearanceSheet onClose={() => setSheet(null)} onMore={() => setSheet('settings')} />
       )}
-      {!full && <Nav view="reading" />}
-      {listOpen && (
-        <HighlightsList
-          bookId={bookId}
-          title={title}
-          book={engine.book}
-          onClose={() => setListOpen(false)}
-          onOpen={(word) => {
-            engine.seek(word)
-            setListOpen(false)
-            setTextOpen(true)
-          }}
+      {sheet === 'settings' && (
+        <SettingsSheet
+          onClose={() => setSheet(null)}
+          onRestored={() => engine.seek(getBookState(bookId).position)}
         />
       )}
-    </>
-  )
-}
-
-function Tools({ onHighlights, onRestored }: { onHighlights: () => void; onRestored: () => void }) {
-  const [settingsOpen, setSettingsOpen] = useState(false)
-  const box = useDismiss(
-    settingsOpen,
-    useCallback(() => setSettingsOpen(false), []),
-  )
-
-  return (
-    <div ref={box} className="flex">
-      <button type="button" aria-label={strings.highlights.title} className={iconButton} onClick={onHighlights}>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden>
-          <path d="M14 4l6 6-9 9H5v-6zM4 22h16" />
-        </svg>
-      </button>
-      <button
-        type="button"
-        aria-label={strings.settings.title}
-        aria-expanded={settingsOpen}
-        className={`${iconButton} text-2xl`}
-        onClick={() => setSettingsOpen(!settingsOpen)}
-      >
-        {'⚙\uFE0E'}
-      </button>
-      {settingsOpen && <SettingsPanel onRestored={onRestored} />}
-    </div>
-  )
-}
-
-function ChapterSelect({ engine, onChange }: { engine: ReaderEngine; onChange: (chapter: number) => void }) {
-  const chapter = useEngine(engine, (e) => e.getState().chapter)
-  return (
-    <select
-      aria-label={text.chapter}
-      className="mb-2.5 block w-full rounded-lg border border-line bg-bg px-3 py-2"
-      value={chapter}
-      onChange={(event) => onChange(Number(event.target.value))}
-    >
-      {engine.book.chapters.map(({ title, depth = 0 }, n) => (
-        <option key={n} value={n}>
-          {'\u00a0\u00a0'.repeat(depth) + title}
-        </option>
-      ))}
-    </select>
-  )
-}
-
-function SpeedBar({ wpm }: { wpm: number }) {
-  const change = (step: number) => updateSettings({ wpm: wpm + step })
-  return (
-    <div className="mt-3 flex items-center justify-between">
-      <button type="button" className={button} onClick={() => change(-WPM.step)}>
-        {text.slower}
-      </button>
-      <b>{text.wpm(wpm)}</b>
-      <button type="button" className={button} onClick={() => change(WPM.step)}>
-        {text.faster}
-      </button>
     </div>
   )
 }

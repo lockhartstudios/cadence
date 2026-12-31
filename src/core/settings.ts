@@ -67,19 +67,54 @@ export const FONTS = [
 
 export type FontId = (typeof FONTS)[number]['id']
 
+export const THEMES = ['white', 'paper', 'gray', 'night'] as const
+export type ThemeId = (typeof THEMES)[number]
+export const LANGUAGES = ['auto', 'en', 'es'] as const
+export type Language = (typeof LANGUAGES)[number]
+export const LAYOUTS = ['grid', 'list'] as const
+export type Layout = (typeof LAYOUTS)[number]
+export const SORTS = ['recent', 'title', 'author'] as const
+export type Sort = (typeof SORTS)[number]
+export const GOALS = [10, 20, 30, 45] as const
+
 export interface Settings {
   /** Words per minute. */
   wpm: number
   /** Extra milliseconds after each sentence. */
   gap: number
-  /** Show the book text under the word while reading. */
+  /** Show the book text under the word. */
   follow: boolean
   font: FontId
+  /** Colours of the reader; the rest of the app is always dark. */
+  theme: ThemeId
+  /** Size of the word being read, in pixels. */
+  wordSize: number
+  /** Minutes to read each day. */
+  goal: number
+  language: Language
+  /** How the library is shown. */
+  layout: Layout
+  sort: Sort
 }
 
 export const WPM = { min: 100, max: 900, step: 25 }
 export const GAP = { min: 0, max: 1200, step: 100 }
-export const DEFAULT_SETTINGS: Settings = { wpm: 275, gap: 400, follow: true, font: 'literata' }
+export const WORD_SIZE = { min: 22, max: 48, step: 2 }
+export const DEFAULT_SETTINGS: Settings = {
+  wpm: 275,
+  gap: 400,
+  follow: false,
+  font: 'literata',
+  theme: 'night',
+  wordSize: 32,
+  goal: 20,
+  language: 'auto',
+  layout: 'grid',
+  sort: 'recent',
+}
+
+const oneOf = <T>(options: readonly T[], value: unknown, fallback: T): T =>
+  options.find((option) => option === value) ?? fallback
 
 function inRange(value: unknown, { min, max, step }: typeof WPM, fallback: number): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback
@@ -94,5 +129,11 @@ export function cleanSettings(value: unknown): Settings {
     gap: inRange(raw.gap, GAP, DEFAULT_SETTINGS.gap),
     follow: typeof raw.follow === 'boolean' ? raw.follow : DEFAULT_SETTINGS.follow,
     font: FONTS.find((font) => font.id === raw.font)?.id ?? DEFAULT_SETTINGS.font,
+    theme: oneOf(THEMES, raw.theme, DEFAULT_SETTINGS.theme),
+    wordSize: inRange(raw.wordSize, WORD_SIZE, DEFAULT_SETTINGS.wordSize),
+    goal: oneOf<number>(GOALS, raw.goal, DEFAULT_SETTINGS.goal),
+    language: oneOf(LANGUAGES, raw.language, DEFAULT_SETTINGS.language),
+    layout: oneOf(LAYOUTS, raw.layout, DEFAULT_SETTINGS.layout),
+    sort: oneOf(SORTS, raw.sort, DEFAULT_SETTINGS.sort),
   }
 }

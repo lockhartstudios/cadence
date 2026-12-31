@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { cleanBookState, NEW_BOOK_STATE, type BookState } from '../core/bookState'
+import { cleanDays, dayKey, mergeDays, type Days } from '../core/days'
 import { cleanSettings, type Settings } from '../core/settings'
 
 /**
@@ -8,6 +9,7 @@ import { cleanSettings, type Settings } from '../core/settings'
  */
 const PREFIX = 'cadence:'
 const SETTINGS = `${PREFIX}settings`
+const DAYS = `${PREFIX}days`
 const BOOK = `${PREFIX}book:`
 /** Saved with every value, to convert it if its shape changes one day. */
 const VERSION = 1
@@ -22,6 +24,8 @@ export type SavedState = BookState & { waiting?: Waiting }
 interface UserData {
   settings: Settings
   books: Record<string, SavedState>
+  /** Time read each day. */
+  days: Days
   /** The last save failed: changes will be lost when the app closes. */
   saveFailed: boolean
 }
@@ -50,7 +54,7 @@ function load(): UserData {
   } catch {
     // Storage blocked by the browser: the app still works, without saving.
   }
-  return { settings: cleanSettings(read(SETTINGS)), books, saveFailed: false }
+  return { settings: cleanSettings(read(SETTINGS)), books, days: cleanDays(read(DAYS)?.days), saveFailed: false }
 }
 
 export const useUserData = create<UserData>(load)
@@ -70,6 +74,22 @@ export function updateSettings(change: Partial<Settings>): void {
   const settings = cleanSettings({ ...useUserData.getState().settings, ...change })
   useUserData.setState({ settings })
   save(SETTINGS, settings)
+}
+
+/** Counts time spent reading, for the daily goal. */
+export function addReadingTime(seconds: number, now = new Date()): void {
+  const day = dayKey(now)
+  const { days } = useUserData.getState()
+  saveDays({ ...days, [day]: Math.min(86400, (days[day] ?? 0) + seconds) })
+}
+
+export const mergeReadingDays = (other: unknown): void =>
+  saveDays(mergeDays(useUserData.getState().days, cleanDays(other)))
+
+function saveDays(days: Days): void {
+  if (!Object.keys(days).length) return
+  useUserData.setState({ days })
+  save(DAYS, { days })
 }
 
 export const getBookState = (id: string): SavedState => useUserData.getState().books[id] ?? NEW_BOOK_STATE
