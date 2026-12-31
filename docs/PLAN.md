@@ -131,7 +131,7 @@ Referencia: https://claude.ai/artifact/QCDWy2zxMQW5y89hKwTHbS. Estilo Noche, ace
 - [x] Computador: ancho completo, palabra grande y libro abierto en dos páginas
 - [x] Flechas de capítulo, guías del visor, significado de los colores con filtro y vista de metas
 - [x] Barra inferior fija, luz roja nocturna y edición de título, autor y portada
-- [ ] Prueba en un iPhone real y merge a `main` (lo decide el usuario)
+- [x] Prueba en un iPhone real y merge a `main` (lo decide el usuario)
 
 **Después:** botón de instalar en Android, imágenes dentro del EPUB.
 
@@ -151,6 +151,7 @@ Anotar aquí, con fecha, avances, decisiones nuevas y desvíos del plan. Lo más
 
 ### 2026-12-31: Fase 8
 
+- **Cierre:** el usuario probó la rama en un iPhone real, confirmó que la barra inferior ya no se mueve y pidió fusionar y publicar.
 - **Teclado del lector:** se escucha en `useLayoutEffect`, antes de pintar. Con `useEffect`, en equipos lentos (GitHub Actions con WebKit) se perdía una tecla pulsada apenas aparecía la palabra.
 - **Cuarta ronda, tras probar el usuario en un iPhone real:** encontró todo bien salvo la barra inferior, que subía en la biblioteca con pocos libros.
   - **Barra:** en la app instalada, iOS achica la ventana si la página es más corta que la pantalla. `body` mide siempre un poco más que la pantalla. No se puede reproducir en Playwright: hay que confirmarlo en el iPhone.
